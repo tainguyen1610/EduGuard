@@ -1,0 +1,104 @@
+@using System.Globalization
+@model SelfAssessmentViewModel
+@{
+    Layout = "_PortalLayout";
+    ViewData["Title"] = "Tự đánh giá nguy cơ học tập";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/self-assessment.css" asp-append-version="true" />
+}
+
+<div class="self-page">
+    <header class="self-nav">
+        <div class="self-wrap">
+            <span class="brand"><span class="brand-symbol" aria-hidden="true"></span>EduGuard</span>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Dashboard" asp-action="Index">Về tổng quan</a>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Login">Đăng nhập</a>
+            }
+        </div>
+    </header>
+    <main class="self-wrap">
+        <header class="self-intro">
+            <h1>Tự đánh giá nguy cơ học tập</h1>
+            <p>Nhập kết quả của một học kỳ để xem mức nguy cơ và gợi ý cho kế hoạch học tập của bạn.</p>
+        </header>
+        <div class="self-grid">
+            <section class="self-card self-form" aria-labelledby="input-title">
+                <h2 id="input-title">Thông số học kỳ</h2>
+                <p class="self-hint" id="input-help">Nếu chưa có số liệu, bạn có thể để trống ô tương ứng.</p>
+                <form asp-action="Index" asp-fragment="phieu-danh-gia" method="post" asp-antiforgery="true" autocomplete="off" aria-describedby="input-help">
+                    <div class="login-field">
+                        <label asp-for="Input.Gpa">Điểm trung bình học kỳ (GPA)</label>
+                        <input asp-for="Input.Gpa" inputmode="decimal" maxlength="@SelfAssessmentInput.MaxNumberLength" aria-describedby="gpa-help gpa-error" />
+                        <small id="gpa-help">Thang điểm 0–4. Có thể nhập 2,75 hoặc 2.75.</small>
+                        <span asp-validation-for="Input.Gpa" class="field-error" id="gpa-error"></span>
+                    </div>
+                    <div class="self-credit-fields">
+                        <div class="login-field">
+                            <label asp-for="Input.RegisteredCredits"></label>
+                            <input asp-for="Input.RegisteredCredits" inputmode="numeric" maxlength="@SelfAssessmentInput.MaxNumberLength" aria-describedby="registered-error" />
+                            <span asp-validation-for="Input.RegisteredCredits" id="registered-error" class="field-error"></span>
+                        </div>
+                        <div class="login-field">
+                            <label asp-for="Input.FailedCredits"></label>
+                            <input asp-for="Input.FailedCredits" inputmode="numeric" maxlength="@SelfAssessmentInput.MaxNumberLength" aria-describedby="failed-error" />
+                            <span asp-validation-for="Input.FailedCredits" id="failed-error" class="field-error"></span>
+                        </div>
+                    </div>
+                    <button type="submit" class="portal-button">Phân tích và đánh giá nguy cơ</button>
+                    <p class="self-privacy">Dữ liệu bạn nhập chỉ dùng để lập phiếu này.</p>
+                </form>
+            </section>
+            @if (Model.Report is { } report)
+            {
+                <section id="phieu-danh-gia" tabindex="-1" class="self-card self-sheet" aria-labelledby="report-title">
+                    <div class="self-sheet-head">
+                        <h2 id="report-title">Phiếu đánh giá</h2>
+                        <p>Mức nguy cơ <strong class="self-level @report.Risk.BadgeClass">@report.Risk.Label</strong></p>
+                    </div>
+                    <div class="self-sheet-body">
+                        <dl class="self-stats">
+                            <div><dt>GPA</dt><dd>@(report.Gpa?.ToString("0.############################", CultureInfo.GetCultureInfo("vi-VN")) ?? "Chưa nhập")</dd></div>
+                            <div><dt>Tín chỉ đăng ký</dt><dd>@(report.RegisteredCredits?.ToString() ?? "Chưa nhập")</dd></div>
+                            <div><dt>Tín chỉ trượt</dt><dd>@(report.FailedCredits?.ToString() ?? "Chưa nhập")</dd></div>
+                            <div><dt>Tỷ lệ tín chỉ trượt</dt><dd>@(report.Risk.RatioText ?? "Chưa tính được")</dd></div>
+                        </dl>
+                        <h3>Nguyên nhân đánh giá</h3>
+                        <ul>
+                            @foreach (var reason in report.Risk.Assessment.Reasons)
+                            {
+                                <li>@RiskAssessmentViewModel.Describe(reason)</li>
+                            }
+                        </ul>
+                        <div class="self-guidance">
+                            <h3>Khuyến nghị hỗ trợ học tập</h3>
+                            <p>@report.Recommendation.Summary</p>
+                            <ul>
+                                @foreach (var action in report.Recommendation.Actions)
+                                {
+                                    <li>@action</li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+            }
+            else
+            {
+                <aside class="self-card self-sheet" aria-labelledby="guide-title">
+                    <div class="self-sheet-head"><h2 id="guide-title">Cách đọc phiếu đánh giá</h2></div>
+                    <dl class="self-guide">
+                        <div><dt>Mức nguy cơ</dt><dd>Khi đủ dữ liệu, mức nguy cơ lấy theo tiêu chí cao hơn giữa GPA và tỷ lệ tín chỉ trượt.</dd></div>
+                        <div><dt>Tỷ lệ tín chỉ trượt</dt><dd>Số tín chỉ trượt chia cho số tín chỉ đăng ký trong cùng học kỳ, tính theo phần trăm.</dd></div>
+                        <div><dt>Khuyến nghị học tập</dt><dd>Gợi ý dựa trên nguyên nhân đánh giá để bạn chọn bước tiếp theo.</dd></div>
+                    </dl>
+                </aside>
+            }
+        </div>
+    </main>
+</div>
