@@ -1,0 +1,53 @@
+@model LoginViewModel
+@{
+    Layout = "_PortalLayout";
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<main class="login-page">
+    <div class="login-card">
+        <div class="login-intro">
+            <div class="brand">
+                <span class="brand-symbol" aria-hidden="true"></span>
+                <span>EduGuard</span>
+            </div>
+            <div class="intro-copy">
+                <p class="intro-title">Theo dõi tiến độ học tập</p>
+                <p>Cùng sinh viên và cố vấn nhận biết sớm những khó khăn trong học tập.</p>
+            </div>
+            <div class="intro-art" aria-hidden="true"></div>
+        </div>
+
+        <section class="login-panel" aria-labelledby="login-title">
+            <div class="login-content">
+                <header>
+                    <h1 id="login-title">Đăng nhập</h1>
+                    <p>Sử dụng tài khoản EduGuard được cấp để tiếp tục.</p>
+                </header>
+
+                <form asp-controller="Account" asp-action="Login" method="post" asp-antiforgery="true" class="login-form">
+                    <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+                    <div asp-validation-summary="ModelOnly" class="login-alert" role="alert"></div>
+
+                    <div class="login-field">
+                        <label asp-for="UserName"></label>
+                        <input asp-for="UserName" autocomplete="username" autocapitalize="none"
+                               spellcheck="false" maxlength="128" aria-describedby="username-error" required />
+                        <span asp-validation-for="UserName" id="username-error" class="field-error"></span>
+                    </div>
+
+                    <div class="login-field">
+                        <label asp-for="Password"></label>
+                        <input asp-for="Password" autocomplete="current-password" maxlength="1024"
+                               aria-describedby="password-error" required />
+                        <span asp-validation-for="Password" id="password-error" class="field-error"></span>
+                    </div>
+
+                    <button type="submit" class="portal-button">Đăng nhập</button>
+                </form>
+
+                <p class="login-help">Quên mật khẩu? Liên hệ quản trị viên.</p>
+            </div>
+        </section>
+    </div>
+</main>

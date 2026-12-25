@@ -1,0 +1,21 @@
+@{
+    Layout = "_PortalLayout";
+    ViewData["Title"] = "Không có quyền truy cập";
+}
+
+<main class="portal-page">
+    <section class="portal-card" aria-labelledby="denied-title">
+        <div class="brand brand-dark">
+            <span class="brand-symbol" aria-hidden="true"></span>
+            <span>EduGuard</span>
+        </div>
+        <h1 id="denied-title">Không có quyền truy cập</h1>
+        <p>Vai trò của tài khoản hiện tại không có quyền mở trang này.</p>
+        <div class="portal-actions">
+            <a class="portal-button" asp-controller="Dashboard" asp-action="Index">Về trang tổng quan</a>
+            <form asp-controller="Account" asp-action="Logout" method="post" asp-antiforgery="true">
+                <button class="portal-button portal-button-outline" type="submit">Đăng xuất</button>
+            </form>
+        </div>
+    </section>
+</main>
