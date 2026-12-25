@@ -1,0 +1,33 @@
+@model AcademicResultFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="login-alert" role="alert"></div>
+<div class="student-fields">
+    <div class="workspace-field workspace-field-wide">
+        <label asp-for="Input.StudentId"></label>
+        <select asp-for="Input.StudentId" asp-items="Model.Students" aria-describedby="student-error" required>
+            <option value="">Chọn sinh viên</option>
+        </select>
+        <span asp-validation-for="Input.StudentId" id="student-error" class="field-error"></span>
+    </div>
+    <div class="workspace-field">
+        <label asp-for="Input.Term"></label>
+        <input asp-for="Input.Term" maxlength="32" aria-describedby="term-error" required />
+        <span asp-validation-for="Input.Term" id="term-error" class="field-error"></span>
+    </div>
+    <div class="workspace-field">
+        <label asp-for="Input.Gpa"></label>
+        <input asp-for="Input.Gpa" inputmode="decimal" maxlength="16" aria-describedby="gpa-error result-help" />
+        <span asp-validation-for="Input.Gpa" id="gpa-error" class="field-error"></span>
+    </div>
+    <div class="workspace-field">
+        <label asp-for="Input.RegisteredCredits"></label>
+        <input asp-for="Input.RegisteredCredits" type="number" min="0" step="1" aria-describedby="registered-error result-help" />
+        <span asp-validation-for="Input.RegisteredCredits" id="registered-error" class="field-error"></span>
+    </div>
+    <div class="workspace-field">
+        <label asp-for="Input.FailedCredits"></label>
+        <input asp-for="Input.FailedCredits" type="number" min="0" step="1" aria-describedby="failed-error result-help" />
+        <span asp-validation-for="Input.FailedCredits" id="failed-error" class="field-error"></span>
+    </div>
+    <p id="result-help" class="workspace-context workspace-field-wide">Để trống GPA hoặc tín chỉ nếu chưa có dữ liệu. Nhập 0 nếu kết quả bằng 0.</p>
+</div>

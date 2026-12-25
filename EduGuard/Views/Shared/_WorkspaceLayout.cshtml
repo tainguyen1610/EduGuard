@@ -28,6 +28,8 @@
                    aria-current="@(controller == "Dashboard" ? "location" : null)">Tổng quan</a>
                 <a asp-controller="Students" asp-action="Index"
                    aria-current="@(controller == "Students" ? "location" : null)">@studentsLabel</a>
+                <a asp-controller="AcademicResults" asp-action="Index"
+                   aria-current="@(controller == "AcademicResults" ? "location" : null)">Kết quả học tập</a>
             </nav>
         </aside>
         <div class="workspace-panel">

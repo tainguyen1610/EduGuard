@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Security.Claims;
 using EduGuard.Data;
 using EduGuard.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -20,7 +19,7 @@ public sealed class StudentsController(AppDbContext db) : Controller
     public async Task<IActionResult> Index(string? search, string? program, int? advisorId, int pageNumber = 1,
         CancellationToken cancellationToken = default)
     {
-        if (!TryGetAccountId(out var accountId))
+        if (!User.TryGetAccountId(out var accountId))
         {
             return Forbid();
         }
@@ -32,7 +31,7 @@ public sealed class StudentsController(AppDbContext db) : Controller
             return BadRequest();
         }
 
-        var visible = VisibleStudents(accountId);
+        var visible = db.StudentProfiles.AsNoTracking().VisibleTo(User, accountId);
         var filtered = visible;
         if (!string.IsNullOrEmpty(search))
         {
@@ -74,13 +73,13 @@ public sealed class StudentsController(AppDbContext db) : Controller
     [HttpGet]
     public async Task<IActionResult> Details([FromRoute] int id, CancellationToken cancellationToken)
     {
-        if (!TryGetAccountId(out var accountId))
+        if (!User.TryGetAccountId(out var accountId))
         {
             return Forbid();
         }
 
         var mayViewAccount = User.IsInRole(nameof(AccountRole.Admin)) || User.IsInRole(nameof(AccountRole.Student));
-        var student = await VisibleStudents(accountId)
+        var student = await db.StudentProfiles.AsNoTracking().VisibleTo(User, accountId)
             .Where(student => student.Id == id)
             .Select(student => new StudentDetailsViewModel(student.Id, student.Code, student.FullName, student.Program,
                 student.Advisor.DisplayName, mayViewAccount && student.Account != null ? student.Account.UserName : null))
@@ -128,23 +127,6 @@ public sealed class StudentsController(AppDbContext db) : Controller
     {
         var student = await db.StudentProfiles.SingleOrDefaultAsync(student => student.Id == id, cancellationToken);
         return student is null ? NotFound() : await SaveAsync(input, student, cancellationToken);
-    }
-
-    private bool TryGetAccountId(out int accountId) =>
-        int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), NumberStyles.None,
-            CultureInfo.InvariantCulture, out accountId) && accountId > 0;
-
-    private IQueryable<StudentProfile> VisibleStudents(int accountId)
-    {
-        var profiles = db.StudentProfiles.AsNoTracking();
-        if (User.IsInRole(nameof(AccountRole.Admin)))
-        {
-            return profiles;
-        }
-
-        return User.IsInRole(nameof(AccountRole.Advisor))
-            ? profiles.Where(student => student.AdvisorId == accountId)
-            : profiles.Where(student => student.AccountId == accountId);
     }
 
     private async Task<IActionResult> SaveAsync(StudentInputViewModel input, StudentProfile? student,

@@ -7,10 +7,14 @@
 
 <header class="workspace-heading">
     <h1>Chi tiết hồ sơ</h1>
-    @if (isAdmin)
-    {
-        <a class="portal-button" asp-action="Edit" asp-route-id="@Model.Id">Sửa hồ sơ</a>
-    }
+    <div class="workspace-actions">
+        <a class="portal-button portal-button-outline" asp-controller="AcademicResults" asp-action="Index"
+           asp-route-studentId="@Model.Id">Kết quả học tập</a>
+        @if (isAdmin)
+        {
+            <a class="portal-button" asp-action="Edit" asp-route-id="@Model.Id">Sửa hồ sơ</a>
+        }
+    </div>
 </header>
 
 <section class="workspace-card student-details" aria-labelledby="student-name">

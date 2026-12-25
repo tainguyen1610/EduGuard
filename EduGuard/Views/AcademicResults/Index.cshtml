@@ -1,0 +1,118 @@
+@model AcademicResultsListViewModel
+@{
+    Layout = "_WorkspaceLayout";
+    ViewData["Title"] = "Kết quả học tập";
+    var isAdmin = User.IsInRole(nameof(AccountRole.Admin));
+}
+
+<header class="workspace-heading">
+    <div>
+        <h1>Kết quả học tập</h1>
+        @if (Model.StudentId is int studentId)
+        {
+            <p class="workspace-context">
+                <a class="workspace-back" asp-controller="Students" asp-action="Details" asp-route-id="@studentId">@Model.StudentLabel</a>
+            </p>
+        }
+    </div>
+    @if (isAdmin)
+    {
+        <a class="portal-button" asp-action="Create" asp-route-studentId="@Model.StudentId">Thêm kết quả</a>
+    }
+</header>
+
+<form asp-action="Index" method="get" class="workspace-card student-filters academic-filters">
+    @if (Model.StudentId is not null)
+    {
+        <input type="hidden" name="studentId" value="@Model.StudentId" />
+    }
+    <div class="workspace-field">
+        <label asp-for="Search">Mã hoặc tên sinh viên</label>
+        <input asp-for="Search" type="search" maxlength="200" />
+    </div>
+    <div class="workspace-field">
+        <label asp-for="Term">Học kỳ</label>
+        <select asp-for="Term" asp-items="Model.Terms">
+            <option value="">Tất cả học kỳ</option>
+        </select>
+    </div>
+    <div class="workspace-actions filter-actions">
+        <button class="portal-button" type="submit">Tìm kiếm</button>
+        @if (!string.IsNullOrEmpty(Model.Search) || !string.IsNullOrEmpty(Model.Term))
+        {
+            <a class="portal-button portal-button-outline" asp-action="Index" asp-route-studentId="@Model.StudentId">Bỏ lọc</a>
+        }
+        @if (Model.StudentId is not null)
+        {
+            <a class="workspace-back" asp-action="Index">Xem mọi sinh viên trong phạm vi</a>
+        }
+    </div>
+</form>
+
+<section class="workspace-card" aria-labelledby="academic-results-title">
+    <div class="results-header">
+        <h2 id="academic-results-title">Kết quả theo học kỳ</h2>
+        <span>@Model.Total kết quả</span>
+    </div>
+    @if (Model.Results.Count == 0)
+    {
+        <p class="workspace-empty">Không tìm thấy kết quả phù hợp.</p>
+    }
+    else
+    {
+        <div class="workspace-table-scroll" tabindex="0" role="region" aria-label="Danh sách kết quả học tập">
+            <table class="workspace-table workspace-academic-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Mã sinh viên</th>
+                        <th scope="col">Họ và tên</th>
+                        <th scope="col">Học kỳ</th>
+                        <th scope="col">GPA</th>
+                        <th scope="col">Tín chỉ đăng ký</th>
+                        <th scope="col">Tín chỉ trượt</th>
+                        @if (isAdmin)
+                        {
+                            <th scope="col">Thao tác</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var result in Model.Results)
+                {
+                    <tr>
+                        <td class="student-code">@result.StudentCode</td>
+                        <td>@result.StudentName</td>
+                        <td><a asp-action="Details" asp-route-id="@result.Id"
+                               aria-label="Kết quả @result.StudentCode học kỳ @result.Term">@result.Term</a></td>
+                        <td class="@(result.Gpa is null ? "workspace-missing" : null)">@result.GpaText</td>
+                        <td class="@(result.RegisteredCredits is null ? "workspace-missing" : null)">@result.RegisteredCreditsText</td>
+                        <td class="@(result.FailedCredits is null ? "workspace-missing" : null)">@result.FailedCreditsText</td>
+                        @if (isAdmin)
+                        {
+                            <td><a asp-action="Edit" asp-route-id="@result.Id"
+                                   aria-label="Sửa kết quả @result.StudentCode học kỳ @result.Term">Sửa</a></td>
+                        }
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @if (Model.PageCount > 1)
+    {
+        <nav class="workspace-pagination" aria-label="Phân trang kết quả học tập">
+            @if (Model.Page > 1)
+            {
+                <a class="portal-button portal-button-outline" asp-action="Index" asp-route-pageNumber="@(Model.Page - 1)"
+                   asp-route-search="@Model.Search" asp-route-term="@Model.Term" asp-route-studentId="@Model.StudentId">Trang trước</a>
+            }
+            <span>Trang @Model.Page / @Model.PageCount</span>
+            @if (Model.Page < Model.PageCount)
+            {
+                <a class="portal-button portal-button-outline" asp-action="Index" asp-route-pageNumber="@(Model.Page + 1)"
+                   asp-route-search="@Model.Search" asp-route-term="@Model.Term" asp-route-studentId="@Model.StudentId">Trang sau</a>
+            }
+        </nav>
+    }
+</section>

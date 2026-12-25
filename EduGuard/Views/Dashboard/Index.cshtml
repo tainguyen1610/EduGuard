@@ -21,8 +21,17 @@
 <header class="workspace-heading">
     <h1>@title</h1>
 </header>
-<section class="workspace-card workspace-overview" aria-labelledby="overview-title">
-    <h2 id="overview-title">@(Model == AccountRole.Student ? "Hồ sơ của tôi" : "Hồ sơ sinh viên")</h2>
-    <p>@description</p>
-    <a class="portal-button" asp-controller="Students" asp-action="Index">Mở hồ sơ</a>
-</section>
+<div class="workspace-overview-grid">
+    <section class="workspace-card workspace-overview" aria-labelledby="overview-title">
+        <h2 id="overview-title">@(Model == AccountRole.Student ? "Hồ sơ của tôi" : "Hồ sơ sinh viên")</h2>
+        <p>@description</p>
+        <a class="portal-button" asp-controller="Students" asp-action="Index">Mở hồ sơ</a>
+    </section>
+    <section class="workspace-card workspace-overview" aria-labelledby="results-overview-title">
+        <h2 id="results-overview-title">Kết quả học tập</h2>
+        <p>@(Model == AccountRole.Admin
+            ? "Tra cứu, thêm và cập nhật kết quả theo sinh viên và học kỳ."
+            : "Tra cứu GPA và tín chỉ theo học kỳ.")</p>
+        <a class="portal-button" asp-controller="AcademicResults" asp-action="Index">Mở kết quả</a>
+    </section>
+</div>

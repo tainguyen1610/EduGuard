@@ -1,0 +1,16 @@
+@model AcademicResultFormViewModel
+@{
+    Layout = "_WorkspaceLayout";
+    ViewData["Title"] = "Thêm kết quả học tập";
+}
+
+<header class="workspace-heading">
+    <h1>Thêm kết quả học tập</h1>
+</header>
+<form asp-action="Create" method="post" asp-antiforgery="true" class="workspace-card student-editor">
+    <partial name="_AcademicResultFields" model="Model" />
+    <div class="workspace-actions">
+        <button class="portal-button" type="submit">Thêm kết quả</button>
+        <a class="portal-button portal-button-outline" asp-action="Index">Hủy</a>
+    </div>
+</form>

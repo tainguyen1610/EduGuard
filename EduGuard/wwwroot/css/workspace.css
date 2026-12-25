@@ -145,12 +145,33 @@
     color: var(--muted);
 }
 
+.workspace-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.workspace-context {
+    margin: .45rem 0 0;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.workspace-missing {
+    color: var(--muted);
+    font-style: italic;
+}
+
 .student-filters {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: .85rem;
     margin-bottom: 1.15rem;
     padding: 1rem;
+}
+
+.academic-filters {
+    grid-template-columns: 1.4fr minmax(0, 1fr);
 }
 
 .workspace-field {
@@ -215,6 +236,10 @@
     min-width: 36rem;
     border-collapse: collapse;
     text-align: left;
+}
+
+.workspace-academic-table {
+    min-width: 47rem;
 }
 
 .workspace-table thead {
@@ -321,6 +346,7 @@
 }
 
 @media (max-width: 36rem) {
+    .workspace-overview-grid,
     .student-filters,
     .student-fields,
     .student-details dl {
