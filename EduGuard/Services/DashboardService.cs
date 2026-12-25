@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EduGuard.Services;
 
-public sealed class DashboardService(AppDbContext db, RiskAssessmentService risks)
+public sealed class DashboardService(AppDbContext db, RiskAssessmentService risks, RecommendationService recommendations)
 {
     private static readonly RiskLevel[] Levels = [RiskLevel.High, RiskLevel.Medium, RiskLevel.InsufficientData, RiskLevel.Low];
 
@@ -65,7 +65,7 @@ public sealed class DashboardService(AppDbContext db, RiskAssessmentService risk
             .SingleOrDefaultAsync(cancellationToken);
         if (student is null)
         {
-            return new StudentDashboardViewModel(null, null, [], null, [], Assess(null, null, null));
+            return new StudentDashboardViewModel(null, null, [], null, [], Assess(null, null, null), null);
         }
 
         var rows = await db.AcademicResults.AsNoTracking().Where(result => result.StudentId == student.Id)
@@ -80,9 +80,10 @@ public sealed class DashboardService(AppDbContext db, RiskAssessmentService risk
         var current = (term is null ? rows.LastOrDefault() : rows.SingleOrDefault(row => row.Selected))?.Result;
         var selectedTerm = current?.Term ?? term;
         var terms = rows.AsEnumerable().Reverse().Select(row => row.Result.Term);
+        var risk = Assess(current?.Gpa, current?.RegisteredCredits, current?.FailedCredits);
 
         return new StudentDashboardViewModel(student, selectedTerm, TermOptions(terms, selectedTerm), current,
-            rows.Select(row => row.Result).ToList(), Assess(current?.Gpa, current?.RegisteredCredits, current?.FailedCredits));
+            rows.Select(row => row.Result).ToList(), risk, recommendations.Recommend(risk.Assessment));
     }
 
     private RiskAssessmentViewModel Assess(decimal? gpa, int? registered, int? failed) =>

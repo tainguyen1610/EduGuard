@@ -68,6 +68,10 @@ else
                 <p class="workspace-context">Học kỳ @Model.Term</p>
             }
             <partial name="~/Views/AcademicResults/_RiskAssessment.cshtml" model="Model.Risk" />
+            @if (Model.Recommendation is { } recommendation)
+            {
+                <partial name="_StudyRecommendation" model="recommendation" />
+            }
             @if (Model.CurrentResult is { } current)
             {
                 <a class="workspace-back dashboard-result-link" asp-controller="AcademicResults" asp-action="Details"

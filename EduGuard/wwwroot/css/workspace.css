@@ -304,6 +304,32 @@
     padding-left: 1.15rem;
 }
 
+.workspace-recommendation {
+    margin-top: .9rem;
+    padding-top: .75rem;
+    border-top: 1px solid var(--line);
+    font-size: .9rem;
+    line-height: 1.5;
+}
+
+.workspace-recommendation p {
+    margin: 0 0 .35rem;
+}
+
+.workspace-recommendation-title {
+    color: var(--teal-dark);
+    font-weight: 700;
+}
+
+.workspace-recommendation ul {
+    margin: .35rem 0 0;
+    padding-inline-start: 1.15rem;
+}
+
+.workspace-recommendation li + li {
+    margin-top: .25rem;
+}
+
 .workspace-table thead {
     background: #edf5f3;
 }

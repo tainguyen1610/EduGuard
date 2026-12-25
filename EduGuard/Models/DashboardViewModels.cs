@@ -35,4 +35,4 @@ public sealed record DashboardTermResult(int Id, string Term, decimal? Gpa, int?
 
 public sealed record StudentDashboardViewModel(DashboardStudent? Student, string? Term,
     IReadOnlyList<SelectListItem> Terms, DashboardTermResult? CurrentResult,
-    IReadOnlyList<DashboardTermResult> History, RiskAssessmentViewModel Risk);
+    IReadOnlyList<DashboardTermResult> History, RiskAssessmentViewModel Risk, StudyRecommendation? Recommendation);

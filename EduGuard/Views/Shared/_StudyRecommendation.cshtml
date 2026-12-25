@@ -1,0 +1,15 @@
+@model EduGuard.Services.StudyRecommendation
+
+<div class="workspace-recommendation" role="group" aria-label="Đề xuất hỗ trợ học tập">
+    <p class="workspace-recommendation-title">Đề xuất hỗ trợ học tập</p>
+    <p>@Model.Summary</p>
+    @if (Model.Actions.Count > 0)
+    {
+        <ul>
+            @foreach (var action in Model.Actions)
+            {
+                <li>@action</li>
+            }
+        </ul>
+    }
+</div>

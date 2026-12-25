@@ -1,4 +1,5 @@
 using System.Globalization;
+using EduGuard.Services;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace EduGuard.Models;
@@ -19,3 +20,6 @@ public sealed record AcademicResultViewModel(int Id, int StudentId, string Stude
 public sealed record AcademicResultsListViewModel(string? Search, string? Term, int? StudentId, string? StudentLabel,
     int Page, int PageCount, int Total, IReadOnlyList<AssessedAcademicResultViewModel> Results,
     IReadOnlyList<SelectListItem> Terms);
+
+public sealed record AcademicResultDetailsViewModel(AssessedAcademicResultViewModel AssessedResult,
+    StudyRecommendation Recommendation);

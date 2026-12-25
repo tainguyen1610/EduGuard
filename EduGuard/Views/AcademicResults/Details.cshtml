@@ -1,8 +1,8 @@
-@model AssessedAcademicResultViewModel
+@model AcademicResultDetailsViewModel
 @{
     Layout = "_WorkspaceLayout";
     ViewData["Title"] = "Chi tiết kết quả học tập";
-    var result = Model.Result;
+    var result = Model.AssessedResult.Result;
 }
 
 <header class="workspace-heading">
@@ -38,7 +38,8 @@
     </dl>
     <section class="workspace-risk-panel" aria-labelledby="academic-risk-title">
         <h3 id="academic-risk-title">Nguy cơ học tập</h3>
-        <partial name="_RiskAssessment" model="Model.Risk" />
+        <partial name="_RiskAssessment" model="Model.AssessedResult.Risk" />
+        <partial name="_StudyRecommendation" model="Model.Recommendation" />
     </section>
     <a class="workspace-back" asp-action="Index" asp-route-studentId="@result.StudentId">Xem các học kỳ của sinh viên</a>
 </section>

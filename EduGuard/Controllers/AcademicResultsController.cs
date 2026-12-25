@@ -12,7 +12,8 @@ namespace EduGuard.Controllers;
 
 [Authorize(Roles = nameof(AccountRole.Admin) + "," + nameof(AccountRole.Advisor) + "," + nameof(AccountRole.Student))]
 [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
-public sealed class AcademicResultsController(AppDbContext db, RiskAssessmentService riskService) : Controller
+public sealed class AcademicResultsController(AppDbContext db, RiskAssessmentService riskService,
+    RecommendationService recommendations) : Controller
 {
     private const int PageSize = 10;
     private const string InputPrefix = nameof(AcademicResultFormViewModel.Input);
@@ -86,7 +87,13 @@ public sealed class AcademicResultsController(AppDbContext db, RiskAssessmentSer
                 && students.Any(student => student.Id == result.StudentId)))
             .SingleOrDefaultAsync(cancellationToken);
 
-        return result is null ? NotFound() : View(Assess(result));
+        if (result is null)
+        {
+            return NotFound();
+        }
+
+        var assessed = Assess(result);
+        return View(new AcademicResultDetailsViewModel(assessed, recommendations.Recommend(assessed.Risk.Assessment)));
     }
 
     [HttpGet]
