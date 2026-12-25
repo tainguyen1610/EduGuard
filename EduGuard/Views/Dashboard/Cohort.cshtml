@@ -1,0 +1,116 @@
+@model CohortDashboardViewModel
+@{
+    Layout = "_WorkspaceLayout";
+    ViewData["Title"] = "Cảnh báo học tập";
+    var isAdmin = User.IsInRole(nameof(AccountRole.Admin));
+    var action = isAdmin ? "Admin" : "Advisor";
+}
+
+<header class="workspace-heading">
+    <div>
+        <h1>Cảnh báo học tập</h1>
+        <p class="workspace-context">@(isAdmin ? "Tổng quan toàn bộ sinh viên" : "Tổng quan sinh viên được phân công")</p>
+    </div>
+</header>
+
+<form asp-action="@action" method="get" class="workspace-card dashboard-filters">
+    <div class="workspace-field">
+        <label asp-for="Term">Học kỳ</label>
+        <input asp-for="Term" list="dashboard-term-options" maxlength="32" placeholder="Nhập hoặc chọn học kỳ" />
+        <datalist id="dashboard-term-options">
+            @foreach (var term in Model.Terms)
+            {
+                <option value="@term.Value"></option>
+            }
+        </datalist>
+    </div>
+    <div class="workspace-field">
+        <label asp-for="Risk">Mức nguy cơ trong danh sách</label>
+        <select asp-for="Risk">
+            <option value="">Cao, trung bình và chưa đủ dữ liệu</option>
+            @foreach (var band in Model.Distribution)
+            {
+                <option value="@band.Level">@band.Label</option>
+            }
+        </select>
+    </div>
+    <button class="portal-button" type="submit">Áp dụng</button>
+</form>
+
+<div class="dashboard-summary">
+    <section class="dashboard-total" aria-labelledby="dashboard-total-title">
+        <h2 id="dashboard-total-title">Tổng số sinh viên</h2>
+        <strong class="dashboard-total-value">@Model.TotalStudents</strong>
+        <p>@(Model.Term is null ? "Chưa có học kỳ có kết quả" : $"Học kỳ {Model.Term}")</p>
+    </section>
+    <section class="workspace-card dashboard-distribution" aria-labelledby="dashboard-distribution-title">
+        <h2 id="dashboard-distribution-title">Phân bố mức nguy cơ</h2>
+        <div class="dashboard-distribution-content">
+            <div class="dashboard-donut" aria-hidden="true"
+                 style="@(Model.DonutBackground is { } background ? $"--donut-background: {background}" : null)">
+                <div class="dashboard-donut-center">
+                    <strong>@Model.TotalStudents</strong>
+                    <span>Sinh viên</span>
+                </div>
+            </div>
+            <ul class="dashboard-legend" aria-label="Số lượng và tỷ lệ theo mức nguy cơ">
+                @foreach (var band in Model.Distribution)
+                {
+                    <li data-risk-level="@band.Level">
+                        <span class="dashboard-swatch" aria-hidden="true"></span>
+                        <span>@band.Label</span>
+                        <strong>@band.Count</strong>
+                        <span class="dashboard-share">@band.PercentageText</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </section>
+</div>
+
+<section class="workspace-card dashboard-attention" aria-labelledby="dashboard-attention-title">
+    <div class="results-header">
+        <h2 id="dashboard-attention-title">@(Model.Risk is null ? "Sinh viên cần quan tâm" : "Sinh viên theo mức đã chọn")</h2>
+        <span>@Model.Attention.Count sinh viên</span>
+    </div>
+    @if (Model.Attention.Count == 0)
+    {
+        <p class="workspace-empty">@(Model.TotalStudents == 0 ? "Chưa có sinh viên trong phạm vi quản lý." : "Không có sinh viên phù hợp với bộ lọc.")</p>
+    }
+    else
+    {
+        <div class="workspace-table-scroll" tabindex="0" role="region" aria-label="Danh sách sinh viên theo mức nguy cơ">
+            <table class="workspace-table dashboard-attention-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Mã sinh viên</th>
+                        <th scope="col">Họ và tên</th>
+                        <th scope="col">Mức nguy cơ</th>
+                        <th scope="col">Kết quả học kỳ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model.Attention)
+                {
+                    <tr>
+                        <td class="student-code">@item.Student.Code</td>
+                        <td><a asp-controller="Students" asp-action="Details" asp-route-id="@item.Student.Id">@item.Student.FullName</a></td>
+                        <td><span class="risk-badge @item.Risk.BadgeClass">@item.Risk.Label</span></td>
+                        <td>
+                            @if (item.ResultId is int resultId)
+                            {
+                                <a asp-controller="AcademicResults" asp-action="Details" asp-route-id="@resultId"
+                                   aria-label="Xem kết quả của @item.Student.FullName">Xem kết quả</a>
+                            }
+                            else
+                            {
+                                <span class="workspace-missing">Chưa có kết quả</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

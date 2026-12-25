@@ -5,7 +5,9 @@ namespace EduGuard.Models;
 
 public sealed record RiskAssessmentViewModel(RiskAssessment Assessment)
 {
-    public string Label => Assessment.Level switch
+    public string Label => LabelFor(Assessment.Level);
+
+    public static string LabelFor(RiskLevel level) => level switch
     {
         RiskLevel.Low => "Thấp",
         RiskLevel.Medium => "Trung bình",

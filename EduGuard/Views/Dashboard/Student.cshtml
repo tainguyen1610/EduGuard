@@ -1,0 +1,119 @@
+@using System.Globalization
+@model StudentDashboardViewModel
+@{
+    Layout = "_WorkspaceLayout";
+    ViewData["Title"] = "Cảnh báo học tập";
+    const string missing = "Chưa có dữ liệu";
+    var hasGpa = Model.History.Any(result => result.Gpa is >= 0m and <= 4m);
+}
+
+<header class="workspace-heading">
+    <div>
+        <h1>Cảnh báo học tập</h1>
+        @if (Model.Student is { } student)
+        {
+            <p class="workspace-context">@student.Code · @student.FullName</p>
+        }
+    </div>
+    @if (Model.Student is not null)
+    {
+        <a class="portal-button portal-button-outline" asp-controller="AcademicResults" asp-action="Index">Kết quả học tập</a>
+    }
+</header>
+
+@if (Model.Student is null)
+{
+    <section class="workspace-card dashboard-section">
+        <h2>Chưa có hồ sơ liên kết</h2>
+        <p class="workspace-context">Tài khoản của bạn chưa được liên kết với hồ sơ sinh viên.</p>
+    </section>
+}
+else
+{
+    @if (Model.Terms.Count > 0)
+    {
+        <form asp-action="Student" method="get" class="workspace-card dashboard-filters dashboard-student-filters">
+            <div class="workspace-field">
+                <label asp-for="Term">Học kỳ</label>
+                <select asp-for="Term" asp-items="Model.Terms"></select>
+            </div>
+            <button class="portal-button" type="submit">Xem học kỳ</button>
+        </form>
+    }
+    else
+    {
+        <p class="workspace-context dashboard-empty-term">Chưa có kết quả học tập theo học kỳ.</p>
+    }
+
+    <dl class="dashboard-metrics" aria-label="Kết quả học kỳ được chọn">
+        <div class="workspace-card">
+            <dt>GPA</dt>
+            <dd class="@(Model.CurrentResult?.Gpa is null ? "workspace-missing" : null)">@(Model.CurrentResult?.GpaText ?? missing)</dd>
+        </div>
+        <div class="workspace-card">
+            <dt>Tín chỉ đăng ký</dt>
+            <dd class="@(Model.CurrentResult?.RegisteredCredits is null ? "workspace-missing" : null)">@(Model.CurrentResult?.RegisteredText ?? missing)</dd>
+        </div>
+        <div class="workspace-card">
+            <dt>Tín chỉ trượt</dt>
+            <dd class="@(Model.CurrentResult?.FailedCredits is null ? "workspace-missing" : null)">@(Model.CurrentResult?.FailedText ?? missing)</dd>
+        </div>
+    </dl>
+
+    <div class="dashboard-student-panels">
+        <section class="workspace-card dashboard-section dashboard-student-risk" aria-labelledby="dashboard-risk-title">
+            <h2 id="dashboard-risk-title">Nguy cơ học tập</h2>
+            @if (Model.Term is not null)
+            {
+                <p class="workspace-context">Học kỳ @Model.Term</p>
+            }
+            <partial name="~/Views/AcademicResults/_RiskAssessment.cshtml" model="Model.Risk" />
+            @if (Model.CurrentResult is { } current)
+            {
+                <a class="workspace-back dashboard-result-link" asp-controller="AcademicResults" asp-action="Details"
+                   asp-route-id="@current.Id">Chi tiết kết quả học kỳ</a>
+            }
+        </section>
+
+        <section class="workspace-card dashboard-section dashboard-history" aria-labelledby="dashboard-history-title" data-gpa-history>
+            <h2 id="dashboard-history-title">GPA qua các học kỳ</h2>
+            @if (hasGpa)
+            {
+                <figure class="dashboard-chart">
+                    <div class="dashboard-chart-scroll" tabindex="0" role="region" aria-label="Biểu đồ GPA theo học kỳ">
+                        <canvas data-gpa-chart role="img" aria-label="Biểu đồ đường GPA theo học kỳ"
+                                aria-describedby="gpa-chart-caption">Xem GPA từng học kỳ trong bảng bên dưới.</canvas>
+                    </div>
+                    <figcaption id="gpa-chart-caption">Đường biểu đồ ngắt tại học kỳ chưa có GPA hợp lệ.</figcaption>
+                </figure>
+            }
+            else
+            {
+                <p class="workspace-context">Chưa có GPA hợp lệ để hiển thị trên biểu đồ.</p>
+            }
+            @if (Model.History.Count > 0)
+            {
+                <div class="workspace-table-scroll dashboard-history-table" tabindex="0" role="region" aria-label="Bảng GPA theo học kỳ">
+                    <table class="workspace-table">
+                        <thead>
+                            <tr><th scope="col">Học kỳ</th><th scope="col">GPA</th></tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var result in Model.History)
+                        {
+                            <tr data-gpa-term="@result.Term" data-gpa="@result.Gpa?.ToString(CultureInfo.InvariantCulture)">
+                                <th scope="row">@result.Term</th>
+                                <td class="@(result.Gpa is null ? "workspace-missing" : null)">@result.GpaText</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/dashboard.js" asp-append-version="true" defer></script>
+}

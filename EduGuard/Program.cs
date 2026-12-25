@@ -20,6 +20,7 @@ if (seedRequested && (!builder.Environment.IsDevelopment()
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton<RiskAssessmentService>();
+builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<IPasswordHasher<Account>, PasswordHasher<Account>>();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>

@@ -419,3 +419,248 @@
         justify-content: flex-start;
     }
 }
+
+.workspace-main {
+    --dashboard-risk-high: #a82f4c;
+    --dashboard-risk-medium: #a97110;
+    --dashboard-risk-insufficientdata: #66788d;
+    --dashboard-risk-low: #12816a;
+}
+
+.dashboard-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: end;
+    gap: .8rem;
+    margin-bottom: 1rem;
+    padding: 1rem;
+}
+
+.dashboard-student-filters {
+    grid-template-columns: minmax(0, 21rem) auto;
+    justify-content: start;
+}
+
+.dashboard-summary,
+.dashboard-student-panels {
+    display: grid;
+    gap: 1rem;
+    margin: 0 0 1rem;
+}
+
+.dashboard-summary {
+    grid-template-columns: minmax(12rem, .46fr) minmax(0, 1fr);
+}
+
+.dashboard-total,
+.dashboard-distribution,
+.dashboard-section {
+    min-width: 0;
+    padding: clamp(1rem, 2.4vw, 1.55rem);
+}
+
+.dashboard-total {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: .65rem;
+    border-radius: 1rem;
+    background: radial-gradient(ellipse at 100% 100%, #174b4b, transparent 73%), var(--navy-deep);
+    color: white;
+}
+
+.dashboard-total h2 {
+    margin: 0;
+    color: #dcebea;
+    font-size: 1rem;
+    font-weight: 650;
+}
+
+.dashboard-total-value {
+    color: var(--mint);
+    font-size: clamp(2.7rem, 5vw, 4rem);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.05em;
+}
+
+.dashboard-total p {
+    margin: 0;
+    color: #dcebea;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-distribution-content {
+    display: grid;
+    grid-template-columns: minmax(8rem, 10rem) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(.9rem, 3vw, 1.65rem);
+    margin-top: 1rem;
+}
+
+.dashboard-donut {
+    display: grid;
+    place-items: center;
+    width: min(100%, 10rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--donut-background, #e7edf2);
+}
+
+.dashboard-donut-center {
+    display: grid;
+    place-content: center;
+    gap: .08rem;
+    width: 70%;
+    aspect-ratio: 1;
+    text-align: center;
+    border-radius: 50%;
+    background: var(--paper);
+}
+
+.dashboard-donut-center strong {
+    color: var(--navy-deep);
+    font-size: clamp(1.15rem, 2.8vw, 1.65rem);
+    font-variant-numeric: tabular-nums;
+}
+
+.dashboard-donut-center span,
+.dashboard-share,
+.dashboard-chart figcaption {
+    color: var(--muted);
+    font-size: .86rem;
+}
+
+.dashboard-legend {
+    list-style: none;
+    display: grid;
+    gap: .65rem;
+    margin: 0;
+    padding: 0;
+}
+
+.dashboard-legend li {
+    display: grid;
+    grid-template-columns: .65rem minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: .5rem;
+    font-size: .91rem;
+}
+
+.dashboard-swatch {
+    width: .65rem;
+    height: .65rem;
+    border-radius: .18rem;
+    background: var(--dashboard-risk-insufficientdata);
+}
+
+[data-risk-level="High"] .dashboard-swatch { background: var(--dashboard-risk-high); }
+[data-risk-level="Medium"] .dashboard-swatch { background: var(--dashboard-risk-medium); }
+[data-risk-level="Low"] .dashboard-swatch { background: var(--dashboard-risk-low); }
+
+.dashboard-share {
+    min-width: 3.5rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.dashboard-attention-table {
+    min-width: 33rem;
+}
+
+.dashboard-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0 0 1rem;
+}
+
+.dashboard-metrics > div {
+    padding: .95rem 1rem;
+}
+
+.dashboard-metrics dt {
+    color: var(--muted);
+    font-size: .92rem;
+    font-weight: 650;
+}
+
+.dashboard-metrics dd {
+    margin: .35rem 0 0;
+    font-size: clamp(1.45rem, 3vw, 2.15rem);
+    font-weight: 730;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-metrics dd.workspace-missing {
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.dashboard-student-panels {
+    grid-template-columns: minmax(14rem, .42fr) minmax(0, 1fr);
+    align-items: start;
+}
+
+.dashboard-student-risk .workspace-risk-assessment {
+    margin-top: .75rem;
+}
+
+.dashboard-result-link {
+    display: inline-block;
+    margin-top: 1rem;
+}
+
+.dashboard-empty-term {
+    margin-bottom: 1rem;
+}
+
+.dashboard-chart {
+    margin: .8rem 0 1rem;
+}
+
+.dashboard-chart-scroll {
+    overflow-x: auto;
+}
+
+.dashboard-chart canvas {
+    display: block;
+}
+
+.dashboard-history-table {
+    margin-top: 1rem;
+}
+
+.dashboard-history-table .workspace-table {
+    min-width: 14rem;
+}
+
+@media (max-width: 66rem) {
+    .dashboard-summary,
+    .dashboard-student-panels {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 40rem) {
+    .dashboard-filters,
+    .dashboard-metrics {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard-filters {
+        justify-content: stretch;
+    }
+}
+
+@media (max-width: 29rem) {
+    .dashboard-distribution-content {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard-donut {
+        justify-self: center;
+    }
+}
