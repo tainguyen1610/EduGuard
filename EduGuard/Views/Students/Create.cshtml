@@ -1,0 +1,16 @@
+@model StudentFormViewModel
+@{
+    Layout = "_WorkspaceLayout";
+    ViewData["Title"] = "Thêm hồ sơ";
+}
+
+<header class="workspace-heading">
+    <h1>Thêm hồ sơ</h1>
+</header>
+<form asp-action="Create" method="post" asp-antiforgery="true" class="workspace-card student-editor">
+    <partial name="_StudentFields" model="Model" />
+    <div class="workspace-actions">
+        <button class="portal-button" type="submit">Tạo hồ sơ</button>
+        <a class="portal-button portal-button-outline" asp-action="Index">Hủy</a>
+    </div>
+</form>

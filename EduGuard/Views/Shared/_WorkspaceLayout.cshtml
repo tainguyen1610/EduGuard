@@ -1,0 +1,49 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"] as string;
+    var isStudent = User.IsInRole(nameof(AccountRole.Student));
+    var studentsLabel = isStudent ? "Hồ sơ của tôi" : "Hồ sơ sinh viên";
+    var roleLabel = User.IsInRole(nameof(AccountRole.Admin))
+        ? "Quản trị viên"
+        : User.IsInRole(nameof(AccountRole.Advisor)) ? "Cố vấn học tập" : "Sinh viên";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] | EduGuard</title>
+    <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="workspace-skip" href="#workspace-main">Đến nội dung chính</a>
+    <div class="workspace-shell">
+        <aside class="workspace-sidebar">
+            <a asp-controller="Dashboard" asp-action="Index" class="brand workspace-brand">
+                <span class="brand-symbol" aria-hidden="true"></span>
+                <span>EduGuard</span>
+            </a>
+            <nav class="workspace-nav" aria-label="Điều hướng chính">
+                <a asp-controller="Dashboard" asp-action="Index"
+                   aria-current="@(controller == "Dashboard" ? "location" : null)">Tổng quan</a>
+                <a asp-controller="Students" asp-action="Index"
+                   aria-current="@(controller == "Students" ? "location" : null)">@studentsLabel</a>
+            </nav>
+        </aside>
+        <div class="workspace-panel">
+            <header class="workspace-header">
+                <div class="workspace-account">
+                    <strong>@User.Identity?.Name</strong>
+                    <span>@roleLabel</span>
+                </div>
+                <form asp-controller="Account" asp-action="Logout" method="post" asp-antiforgery="true">
+                    <button type="submit" class="portal-button portal-button-outline">Đăng xuất</button>
+                </form>
+            </header>
+            <main class="workspace-main" id="workspace-main" tabindex="-1">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+</body>
+</html>

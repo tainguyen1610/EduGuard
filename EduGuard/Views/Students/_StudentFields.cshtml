@@ -1,0 +1,34 @@
+@model StudentFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="login-alert" role="alert"></div>
+<div class="student-fields">
+    <div class="workspace-field">
+        <label asp-for="Input.Code"></label>
+        <input asp-for="Input.Code" maxlength="32" aria-describedby="code-error" required />
+        <span asp-validation-for="Input.Code" id="code-error" class="field-error"></span>
+    </div>
+    <div class="workspace-field">
+        <label asp-for="Input.FullName"></label>
+        <input asp-for="Input.FullName" maxlength="200" aria-describedby="name-error" required />
+        <span asp-validation-for="Input.FullName" id="name-error" class="field-error"></span>
+    </div>
+    <div class="workspace-field workspace-field-wide">
+        <label asp-for="Input.Program"></label>
+        <input asp-for="Input.Program" maxlength="200" aria-describedby="program-error" required />
+        <span asp-validation-for="Input.Program" id="program-error" class="field-error"></span>
+    </div>
+    <div class="workspace-field">
+        <label asp-for="Input.AdvisorId"></label>
+        <select asp-for="Input.AdvisorId" asp-items="Model.Advisors" aria-describedby="advisor-error" required>
+            <option value="">Chọn cố vấn</option>
+        </select>
+        <span asp-validation-for="Input.AdvisorId" id="advisor-error" class="field-error"></span>
+    </div>
+    <div class="workspace-field">
+        <label asp-for="Input.AccountId"></label>
+        <select asp-for="Input.AccountId" asp-items="Model.StudentAccounts" aria-describedby="account-error">
+            <option value="">Chưa liên kết</option>
+        </select>
+        <span asp-validation-for="Input.AccountId" id="account-error" class="field-error"></span>
+    </div>
+</div>

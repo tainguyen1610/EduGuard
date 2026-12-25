@@ -1,0 +1,16 @@
+@model StudentFormViewModel
+@{
+    Layout = "_WorkspaceLayout";
+    ViewData["Title"] = "Sửa hồ sơ";
+}
+
+<header class="workspace-heading">
+    <h1>Sửa hồ sơ</h1>
+</header>
+<form asp-action="Edit" asp-route-id="@Model.StudentId" method="post" asp-antiforgery="true" class="workspace-card student-editor">
+    <partial name="_StudentFields" model="Model" />
+    <div class="workspace-actions">
+        <button class="portal-button" type="submit">Lưu thay đổi</button>
+        <a class="portal-button portal-button-outline" asp-action="Details" asp-route-id="@Model.StudentId">Hủy</a>
+    </div>
+</form>

@@ -1,0 +1,40 @@
+@model StudentDetailsViewModel
+@{
+    Layout = "_WorkspaceLayout";
+    ViewData["Title"] = "Chi tiết hồ sơ";
+    var isAdmin = User.IsInRole(nameof(AccountRole.Admin));
+}
+
+<header class="workspace-heading">
+    <h1>Chi tiết hồ sơ</h1>
+    @if (isAdmin)
+    {
+        <a class="portal-button" asp-action="Edit" asp-route-id="@Model.Id">Sửa hồ sơ</a>
+    }
+</header>
+
+<section class="workspace-card student-details" aria-labelledby="student-name">
+    <h2 id="student-name">@Model.FullName</h2>
+    <dl>
+        <div>
+            <dt>Mã sinh viên</dt>
+            <dd class="student-code">@Model.Code</dd>
+        </div>
+        <div>
+            <dt>Chương trình</dt>
+            <dd>@Model.Program</dd>
+        </div>
+        <div>
+            <dt>Cố vấn học tập</dt>
+            <dd>@Model.AdvisorName</dd>
+        </div>
+        @if (isAdmin || User.IsInRole(nameof(AccountRole.Student)))
+        {
+            <div>
+                <dt>Tài khoản sinh viên</dt>
+                <dd>@(Model.AccountUserName ?? "Chưa liên kết")</dd>
+            </div>
+        }
+    </dl>
+    <a class="workspace-back" asp-action="Index">Quay lại hồ sơ</a>
+</section>
