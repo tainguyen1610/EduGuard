@@ -1,0 +1,23 @@
+@model IReadOnlyList<string>
+@{
+    Layout = "_WorkspaceLayout";
+    ViewData["Title"] = "Trạng thái tư vấn";
+}
+
+<header class="workspace-heading"><h1>Trạng thái tư vấn của tôi</h1></header>
+<section class="workspace-card student-details" aria-labelledby="student-statuses">
+    <h2 id="student-statuses">Các lần tư vấn gần nhất</h2>
+    @if (Model.Count == 0)
+    {
+        <p class="workspace-context">Bạn chưa có lần tư vấn nào.</p>
+    }
+    else
+    {
+        <ol>
+            @foreach (var status in Model)
+            {
+                <li>@status</li>
+            }
+        </ol>
+    }
+</section>

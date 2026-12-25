@@ -11,6 +11,10 @@
         <h1>Cảnh báo học tập</h1>
         <p class="workspace-context">@(isAdmin ? "Tổng quan toàn bộ sinh viên" : "Tổng quan sinh viên được phân công")</p>
     </div>
+    @if (User.IsInRole(nameof(AccountRole.Advisor)))
+    {
+        <a class="portal-button portal-button-outline" asp-controller="Consultations" asp-action="Index">Tư vấn sinh viên</a>
+    }
 </header>
 
 <form asp-action="@action" method="get" class="workspace-card dashboard-filters">

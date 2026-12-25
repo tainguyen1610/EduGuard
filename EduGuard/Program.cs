@@ -45,6 +45,7 @@ builder.Services.AddAntiforgery(options =>
 var connectionString = builder.Configuration.GetConnectionString("EduGuardDb")
     ?? throw new InvalidOperationException("Connection string 'EduGuardDb' is required.");
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
+builder.Services.AddScoped<ConsultationService>();
 
 var app = builder.Build();
 

@@ -1,0 +1,32 @@
+@model IReadOnlyList<ConsultationStudent>
+@{
+    Layout = "_WorkspaceLayout";
+    ViewData["Title"] = "Tư vấn sinh viên";
+}
+
+<header class="workspace-heading"><h1>Tư vấn sinh viên</h1></header>
+<section class="workspace-card student-results" aria-labelledby="roster-title">
+    <div class="results-header"><h2 id="roster-title">Sinh viên được phân công</h2></div>
+    @if (Model.Count == 0)
+    {
+        <p class="workspace-empty">Bạn chưa được phân công sinh viên.</p>
+    }
+    else
+    {
+        <div class="workspace-table-scroll" tabindex="0" role="region" aria-label="Sinh viên được phân công">
+            <table class="workspace-table">
+                <thead><tr><th scope="col">Mã sinh viên</th><th scope="col">Họ và tên</th><th scope="col">Tư vấn</th></tr></thead>
+                <tbody>
+                @foreach (var student in Model)
+                {
+                    <tr>
+                        <td class="student-code">@student.Code</td>
+                        <td><a asp-action="History" asp-route-id="@student.Id">@student.FullName</a></td>
+                        <td><a asp-action="Create" asp-route-id="@student.Id" aria-label="Ghi nhận tư vấn cho @student.FullName">Ghi nhận tư vấn</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

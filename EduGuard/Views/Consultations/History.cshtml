@@ -1,0 +1,27 @@
+@model ConsultationHistoryViewModel
+@{
+    Layout = "_WorkspaceLayout";
+    ViewData["Title"] = "Lịch sử tư vấn";
+}
+
+<header class="workspace-heading">
+    <div>
+        <h1>Lịch sử tư vấn</h1>
+        <p class="workspace-context"><a asp-controller="Students" asp-action="Details" asp-route-id="@Model.Student.Id">@Model.Student.Code · @Model.Student.FullName</a></p>
+    </div>
+    <a class="portal-button" asp-action="Create" asp-route-id="@Model.Student.Id">Ghi nhận tư vấn</a>
+</header>
+@if (Model.Entries.Count == 0)
+{
+    <p class="workspace-card workspace-empty">Chưa có lần tư vấn nào.</p>
+}
+@foreach (var entry in Model.Entries)
+{
+    <article class="workspace-card student-details consultation-entry">
+        <h2>@entry.Status</h2>
+        <p class="workspace-context">@entry.AdvisorName · <time datetime="@entry.CreatedAtUtc.ToString("O")">@entry.CreatedAtUtc.UtcDateTime.ToString("dd/MM/yyyy HH:mm") UTC</time></p>
+        <h3>Ghi chú nội bộ</h3>
+        <p class="consultation-note">@entry.Note</p>
+        <a class="workspace-back" asp-action="EditStatus" asp-route-id="@entry.Id">Cập nhật trạng thái</a>
+    </article>
+}

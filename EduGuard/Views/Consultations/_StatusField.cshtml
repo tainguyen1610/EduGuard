@@ -1,0 +1,13 @@
+@model ConsultationStatusInput
+
+<div class="workspace-field">
+    <label asp-for="Status"></label>
+    <select asp-for="Status" required aria-describedby="status-error">
+        <option value="">Chọn trạng thái</option>
+        @foreach (var status in ConsultationStatuses.All)
+        {
+            <option value="@status">@status</option>
+        }
+    </select>
+    <span asp-validation-for="Status" id="status-error" class="field-error"></span>
+</div>

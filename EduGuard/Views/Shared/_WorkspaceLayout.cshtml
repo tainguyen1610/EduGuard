@@ -30,6 +30,11 @@
                    aria-current="@(controller == "Students" ? "location" : null)">@studentsLabel</a>
                 <a asp-controller="AcademicResults" asp-action="Index"
                    aria-current="@(controller == "AcademicResults" ? "location" : null)">Kết quả học tập</a>
+                @if (isStudent || User.IsInRole(nameof(AccountRole.Advisor)))
+                {
+                    <a asp-controller="Consultations" asp-action="Index"
+                       aria-current="@(controller == "Consultations" ? "location" : null)">@(isStudent ? "Trạng thái tư vấn" : "Tư vấn sinh viên")</a>
+                }
             </nav>
         </aside>
         <div class="workspace-panel">

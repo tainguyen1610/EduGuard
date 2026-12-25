@@ -1,0 +1,16 @@
+@model ConsultationEditViewModel
+@{
+    Layout = "_WorkspaceLayout";
+    ViewData["Title"] = "Cập nhật trạng thái tư vấn";
+}
+
+<header class="workspace-heading">
+    <div><h1>Cập nhật trạng thái tư vấn</h1><p class="workspace-context">@Model.StudentName</p></div>
+</header>
+<form asp-action="EditStatus" asp-route-id="@Model.Id" method="post" asp-antiforgery="true" class="workspace-card student-editor">
+    <div class="student-fields"><partial name="_StatusField" for="Input" /></div>
+    <div class="workspace-actions">
+        <button class="portal-button" type="submit">Lưu trạng thái</button>
+        <a class="portal-button portal-button-outline" asp-action="History" asp-route-id="@Model.StudentId">Hủy</a>
+    </div>
+</form>

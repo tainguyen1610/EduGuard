@@ -10,6 +10,14 @@
     <div class="workspace-actions">
         <a class="portal-button portal-button-outline" asp-controller="AcademicResults" asp-action="Index"
            asp-route-studentId="@Model.Id">Kết quả học tập</a>
+        @if (User.IsInRole(nameof(AccountRole.Advisor)))
+        {
+            <a class="portal-button portal-button-outline" asp-controller="Consultations" asp-action="History" asp-route-id="@Model.Id">Lịch sử tư vấn</a>
+        }
+        @if (User.IsInRole(nameof(AccountRole.Student)))
+        {
+            <a class="portal-button portal-button-outline" asp-controller="Consultations" asp-action="Index">Trạng thái tư vấn</a>
+        }
         @if (isAdmin)
         {
             <a class="portal-button" asp-action="Edit" asp-route-id="@Model.Id">Sửa hồ sơ</a>

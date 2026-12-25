@@ -17,7 +17,10 @@
     </div>
     @if (Model.Student is not null)
     {
-        <a class="portal-button portal-button-outline" asp-controller="AcademicResults" asp-action="Index">Kết quả học tập</a>
+        <div class="workspace-actions">
+            <a class="portal-button portal-button-outline" asp-controller="AcademicResults" asp-action="Index">Kết quả học tập</a>
+            <a class="portal-button portal-button-outline" asp-controller="Consultations" asp-action="Index">Trạng thái tư vấn</a>
+        </div>
     }
 </header>
 

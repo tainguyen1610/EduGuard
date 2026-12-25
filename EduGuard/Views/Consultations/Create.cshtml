@@ -1,0 +1,24 @@
+@model ConsultationCreateViewModel
+@{
+    Layout = "_WorkspaceLayout";
+    ViewData["Title"] = "Ghi nhận tư vấn";
+}
+
+<header class="workspace-heading">
+    <div><h1>Ghi nhận tư vấn</h1><p class="workspace-context">@Model.Student.Code · @Model.Student.FullName</p></div>
+</header>
+<form asp-action="Create" asp-route-id="@Model.Student.Id" method="post" asp-antiforgery="true" class="workspace-card student-editor">
+    <div class="student-fields">
+        <div class="workspace-field workspace-field-wide">
+            <label asp-for="Input.Note"></label>
+            <textarea asp-for="Input.Note" rows="5" required aria-describedby="note-help note-error"></textarea>
+            <small id="note-help">Chỉ cố vấn phụ trách hồ sơ được xem ghi chú này.</small>
+            <span asp-validation-for="Input.Note" id="note-error" class="field-error"></span>
+        </div>
+        <partial name="_StatusField" for="Input" />
+    </div>
+    <div class="workspace-actions">
+        <button class="portal-button" type="submit">Lưu tư vấn</button>
+        <a class="portal-button portal-button-outline" asp-action="History" asp-route-id="@Model.Student.Id">Hủy</a>
+    </div>
+</form>

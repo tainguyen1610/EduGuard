@@ -187,6 +187,7 @@
 }
 
 .workspace-field input,
+.workspace-field textarea,
 .workspace-field select {
     width: 100%;
     min-height: 2.8rem;
@@ -200,6 +201,19 @@
 
 .workspace-field .input-validation-error {
     border-color: #af3d46;
+}
+
+.workspace-field textarea {
+    resize: vertical;
+}
+
+.consultation-entry + .consultation-entry {
+    margin-top: 1rem;
+}
+
+.consultation-note {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 .workspace-actions {
