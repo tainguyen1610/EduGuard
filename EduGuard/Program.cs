@@ -1,7 +1,17 @@
 using EduGuard.Data;
 using Microsoft.EntityFrameworkCore;
 
-var builder = WebApplication.CreateBuilder(args);
+const string seedArgument = "--seed-demo";
+var seedRequested = args.Contains(seedArgument, StringComparer.Ordinal);
+var builder = WebApplication.CreateBuilder(args.Where(argument => argument != seedArgument).ToArray());
+
+if (seedRequested && (!builder.Environment.IsDevelopment()
+    || !builder.Configuration.GetValue<bool>("DemoSeed:Enabled")))
+{
+    Console.Error.WriteLine("Demo seeding requires Development and DemoSeed:Enabled=true.");
+    Environment.ExitCode = 1;
+    return;
+}
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -10,6 +20,18 @@ var connectionString = builder.Configuration.GetConnectionString("EduGuardDb")
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
 
 var app = builder.Build();
+
+if (seedRequested)
+{
+    await using (app)
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await DemoDataSeeder.SeedAsync(db, app.Logger, app.Lifetime.ApplicationStopping);
+    }
+
+    return;
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

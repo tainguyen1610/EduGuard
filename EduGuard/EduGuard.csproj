@@ -4,6 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>EduGuard-demo-84c53ad5-d5ac-4c74-b7c7-db8908c93a31</UserSecretsId>
     <UserSecretsId>7a601d00-bcbd-495f-b949-894b140e43cb</UserSecretsId>
   </PropertyGroup>
 
