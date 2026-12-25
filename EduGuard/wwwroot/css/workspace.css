@@ -239,7 +239,69 @@
 }
 
 .workspace-academic-table {
-    min-width: 47rem;
+    min-width: 59rem;
+}
+
+.workspace-risk-cell {
+    width: 16rem;
+    vertical-align: top;
+}
+
+.workspace-risk-panel {
+    margin-bottom: 1.4rem;
+    padding: 1rem;
+    border: 1px solid #d9e4e9;
+    border-radius: .7rem;
+    background: #f6faf9;
+}
+
+.workspace-risk-panel h3 {
+    margin: 0 0 .55rem;
+    font-size: 1rem;
+}
+
+.workspace-risk-assessment {
+    font-size: .88rem;
+    line-height: 1.45;
+}
+
+.risk-badge {
+    display: inline-flex;
+    padding: .2rem .58rem;
+    border-radius: .45rem;
+    font-weight: 700;
+}
+
+.risk-badge-low {
+    color: #084f3d;
+    background: #d9f2e8;
+}
+
+.risk-badge-medium {
+    color: #6f4700;
+    background: #fff0c8;
+}
+
+.risk-badge-high {
+    color: #831e36;
+    background: #fce2e8;
+}
+
+.risk-badge-insufficient {
+    color: #3b4b5f;
+    background: #e7edf2;
+}
+
+.workspace-risk-ratio {
+    display: inline-block;
+    margin: .35rem .15rem 0;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.workspace-risk-reasons {
+    margin: .4rem 0 0;
+    padding-left: 1.15rem;
 }
 
 .workspace-table thead {

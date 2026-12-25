@@ -1,6 +1,7 @@
 using System.Globalization;
 using EduGuard.Data;
 using EduGuard.Models;
+using EduGuard.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -11,7 +12,7 @@ namespace EduGuard.Controllers;
 
 [Authorize(Roles = nameof(AccountRole.Admin) + "," + nameof(AccountRole.Advisor) + "," + nameof(AccountRole.Student))]
 [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
-public sealed class AcademicResultsController(AppDbContext db) : Controller
+public sealed class AcademicResultsController(AppDbContext db, RiskAssessmentService riskService) : Controller
 {
     private const int PageSize = 10;
     private const string InputPrefix = nameof(AcademicResultFormViewModel.Input);
@@ -69,7 +70,7 @@ public sealed class AcademicResultsController(AppDbContext db) : Controller
             .ToListAsync(cancellationToken);
 
         return View(new AcademicResultsListViewModel(search, term, studentId, studentLabel, page, pageCount, total,
-            results, terms.Select(value => new SelectListItem(value, value)).ToList()));
+            results.Select(Assess).ToList(), terms.Select(value => new SelectListItem(value, value)).ToList()));
     }
 
     [HttpGet]
@@ -85,7 +86,7 @@ public sealed class AcademicResultsController(AppDbContext db) : Controller
                 && students.Any(student => student.Id == result.StudentId)))
             .SingleOrDefaultAsync(cancellationToken);
 
-        return result is null ? NotFound() : View(result);
+        return result is null ? NotFound() : View(Assess(result));
     }
 
     [HttpGet]
@@ -222,4 +223,7 @@ public sealed class AcademicResultsController(AppDbContext db) : Controller
     private static IQueryable<AcademicResultViewModel> Project(IQueryable<AcademicResult> query) =>
         query.Select(result => new AcademicResultViewModel(result.Id, result.StudentId, result.Student.Code,
             result.Student.FullName, result.Term, result.Gpa, result.RegisteredCredits, result.FailedCredits));
+
+    private AssessedAcademicResultViewModel Assess(AcademicResultViewModel result) =>
+        new(result, new RiskAssessmentViewModel(riskService.Assess(result.Gpa, result.RegisteredCredits, result.FailedCredits)));
 }

@@ -1,0 +1,15 @@
+@model RiskAssessmentViewModel
+
+<div class="workspace-risk-assessment">
+    <span class="risk-badge @Model.BadgeClass">@Model.Label</span>
+    @if (Model.RatioText is { } ratio)
+    {
+        <span class="workspace-risk-ratio">@ratio tín chỉ trượt</span>
+    }
+    <ul class="workspace-risk-reasons">
+        @foreach (var reason in Model.Assessment.Reasons)
+        {
+            <li>@RiskAssessmentViewModel.Describe(reason)</li>
+        }
+    </ul>
+</div>

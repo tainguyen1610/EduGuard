@@ -17,5 +17,5 @@ public sealed record AcademicResultViewModel(int Id, int StudentId, string Stude
 }
 
 public sealed record AcademicResultsListViewModel(string? Search, string? Term, int? StudentId, string? StudentLabel,
-    int Page, int PageCount, int Total, IReadOnlyList<AcademicResultViewModel> Results,
+    int Page, int PageCount, int Total, IReadOnlyList<AssessedAcademicResultViewModel> Results,
     IReadOnlyList<SelectListItem> Terms);

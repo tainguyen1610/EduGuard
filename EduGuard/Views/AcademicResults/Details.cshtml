@@ -1,39 +1,44 @@
-@model AcademicResultViewModel
+@model AssessedAcademicResultViewModel
 @{
     Layout = "_WorkspaceLayout";
     ViewData["Title"] = "Chi tiết kết quả học tập";
+    var result = Model.Result;
 }
 
 <header class="workspace-heading">
     <h1>Chi tiết kết quả học tập</h1>
     @if (User.IsInRole(nameof(AccountRole.Admin)))
     {
-        <a class="portal-button" asp-action="Edit" asp-route-id="@Model.Id">Sửa kết quả</a>
+        <a class="portal-button" asp-action="Edit" asp-route-id="@result.Id">Sửa kết quả</a>
     }
 </header>
 
 <section class="workspace-card student-details" aria-labelledby="academic-student-name">
-    <h2 id="academic-student-name">@Model.StudentName</h2>
+    <h2 id="academic-student-name">@result.StudentName</h2>
     <p class="workspace-context">
-        <a class="workspace-back" asp-controller="Students" asp-action="Details" asp-route-id="@Model.StudentId">@Model.StudentCode</a>
+        <a class="workspace-back" asp-controller="Students" asp-action="Details" asp-route-id="@result.StudentId">@result.StudentCode</a>
     </p>
     <dl>
         <div>
             <dt>Học kỳ</dt>
-            <dd>@Model.Term</dd>
+            <dd>@result.Term</dd>
         </div>
         <div>
             <dt>GPA</dt>
-            <dd class="@(Model.Gpa is null ? "workspace-missing" : null)">@Model.GpaText</dd>
+            <dd class="@(result.Gpa is null ? "workspace-missing" : null)">@result.GpaText</dd>
         </div>
         <div>
             <dt>Tín chỉ đăng ký</dt>
-            <dd class="@(Model.RegisteredCredits is null ? "workspace-missing" : null)">@Model.RegisteredCreditsText</dd>
+            <dd class="@(result.RegisteredCredits is null ? "workspace-missing" : null)">@result.RegisteredCreditsText</dd>
         </div>
         <div>
             <dt>Tín chỉ trượt</dt>
-            <dd class="@(Model.FailedCredits is null ? "workspace-missing" : null)">@Model.FailedCreditsText</dd>
+            <dd class="@(result.FailedCredits is null ? "workspace-missing" : null)">@result.FailedCreditsText</dd>
         </div>
     </dl>
-    <a class="workspace-back" asp-action="Index" asp-route-studentId="@Model.StudentId">Xem các học kỳ của sinh viên</a>
+    <section class="workspace-risk-panel" aria-labelledby="academic-risk-title">
+        <h3 id="academic-risk-title">Nguy cơ học tập</h3>
+        <partial name="_RiskAssessment" model="Model.Risk" />
+    </section>
+    <a class="workspace-back" asp-action="Index" asp-route-studentId="@result.StudentId">Xem các học kỳ của sinh viên</a>
 </section>

@@ -70,6 +70,7 @@
                         <th scope="col">GPA</th>
                         <th scope="col">Tín chỉ đăng ký</th>
                         <th scope="col">Tín chỉ trượt</th>
+                        <th scope="col">Nguy cơ học tập</th>
                         @if (isAdmin)
                         {
                             <th scope="col">Thao tác</th>
@@ -77,8 +78,9 @@
                     </tr>
                 </thead>
                 <tbody>
-                @foreach (var result in Model.Results)
+                @foreach (var item in Model.Results)
                 {
+                    var result = item.Result;
                     <tr>
                         <td class="student-code">@result.StudentCode</td>
                         <td>@result.StudentName</td>
@@ -87,6 +89,7 @@
                         <td class="@(result.Gpa is null ? "workspace-missing" : null)">@result.GpaText</td>
                         <td class="@(result.RegisteredCredits is null ? "workspace-missing" : null)">@result.RegisteredCreditsText</td>
                         <td class="@(result.FailedCredits is null ? "workspace-missing" : null)">@result.FailedCreditsText</td>
+                        <td class="workspace-risk-cell"><partial name="_RiskAssessment" model="item.Risk" /></td>
                         @if (isAdmin)
                         {
                             <td><a asp-action="Edit" asp-route-id="@result.Id"
