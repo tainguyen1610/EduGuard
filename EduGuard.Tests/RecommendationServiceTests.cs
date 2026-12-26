@@ -18,8 +18,8 @@ public sealed class RecommendationServiceTests
         { 1.9m, 20, 0, RiskLevel.High, true, false },
         { 3.2m, 20, 5, RiskLevel.High, false, true },
         { 1.9m, 20, 5, RiskLevel.High, true, true },
-        { 1.9m, 20, 4, RiskLevel.High, true, true },
-        { 2.2m, 20, 5, RiskLevel.High, true, true }
+        { 1.9m, 20, 4, RiskLevel.High, true, false },
+        { 2.2m, 20, 5, RiskLevel.High, false, true }
     };
 
     [Theory]

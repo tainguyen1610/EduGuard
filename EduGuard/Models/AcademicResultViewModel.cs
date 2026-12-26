@@ -9,10 +9,11 @@ public sealed record AcademicResultViewModel(int Id, int StudentId, string Stude
 {
     private const string Missing = "Chưa có dữ liệu";
 
-    public string GpaText => FormatGpa(Gpa) ?? Missing;
+    public string GpaText => Gpa?.ToString("0.##", CultureInfo.GetCultureInfo("vi-VN")) ?? Missing;
     public string RegisteredCreditsText => RegisteredCredits?.ToString(CultureInfo.InvariantCulture) ?? Missing;
     public string FailedCreditsText => FailedCredits?.ToString(CultureInfo.InvariantCulture) ?? Missing;
 
+    // Edit forms must round-trip the stored precision even though read-only views display two places.
     internal static string? FormatGpa(decimal? gpa) =>
         gpa?.ToString("0.####", CultureInfo.GetCultureInfo("vi-VN"));
 }

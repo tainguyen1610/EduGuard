@@ -47,6 +47,20 @@ public sealed class SelfAssessmentTests
         Assert.Equal(new RecommendationService().Recommend(report.Risk.Assessment).Summary, report.Recommendation.Summary);
     }
 
+    [Fact]
+    public void PublicAssessmentUsesOnlyReasonsAtTheDecidingLevel()
+    {
+        var input = new SelfAssessmentInput
+        {
+            Terms = [new AssessmentTerm { Gpa = "2,40", RegisteredCredits = "7", FailedCredits = "3" }]
+        };
+
+        var report = Assert.IsType<SelfAssessmentReport>(Page(controller.Index(input)).Report);
+        Assert.Equal(RiskLevel.High, report.Risk.Assessment.Level);
+        Assert.Equal(RiskReason.HighFailedCreditRisk, Assert.Single(report.Risk.Assessment.Reasons));
+        Assert.Contains("ưu tiên học lại", Assert.Single(report.Recommendation.Actions));
+    }
+
     [Theory]
     [InlineData("2.3,4", "12", "0", nameof(SelfAssessmentInput.Gpa))]
     [InlineData("NaN", "12", "0", nameof(SelfAssessmentInput.Gpa))]

@@ -11,8 +11,10 @@ public sealed class RiskAssessmentServiceTests
     public static TheoryData<decimal, RiskLevel, RiskReason> GpaBoundaries => new()
     {
         { 0m, RiskLevel.High, RiskReason.HighGpaRisk },
+        { 1.99m, RiskLevel.High, RiskReason.HighGpaRisk },
         { 1.9999m, RiskLevel.High, RiskReason.HighGpaRisk },
         { 2m, RiskLevel.Medium, RiskReason.MediumGpaRisk },
+        { 2.49m, RiskLevel.Medium, RiskReason.MediumGpaRisk },
         { 2.4999m, RiskLevel.Medium, RiskReason.MediumGpaRisk },
         { 2.5m, RiskLevel.Low, RiskReason.LowGpaRisk },
         { 4m, RiskLevel.Low, RiskReason.LowGpaRisk }
@@ -26,7 +28,8 @@ public sealed class RiskAssessmentServiceTests
 
         Assert.Equal(level, assessment.Level);
         Assert.Equal(0m, assessment.FailedCreditRatio);
-        Assert.Equal(new[] { reason, RiskReason.LowFailedCreditRisk }, assessment.Reasons);
+        Assert.Equal(level == RiskLevel.Low ? [reason, RiskReason.LowFailedCreditRisk] : new[] { reason },
+            assessment.Reasons);
     }
 
     public static TheoryData<int, int, RiskLevel, RiskReason> FailedCreditBoundaries => new()
@@ -50,7 +53,8 @@ public sealed class RiskAssessmentServiceTests
 
         Assert.Equal(level, assessment.Level);
         Assert.Equal((decimal)failed / registered, assessment.FailedCreditRatio);
-        Assert.Equal(new[] { RiskReason.LowGpaRisk, reason }, assessment.Reasons);
+        Assert.Equal(level == RiskLevel.Low ? [RiskReason.LowGpaRisk, reason] : new[] { reason },
+            assessment.Reasons);
     }
 
     public static TheoryData<decimal?, int?, int?, decimal?, RiskReason> InvalidInputs => new()
@@ -99,25 +103,44 @@ public sealed class RiskAssessmentServiceTests
         Assert.Equal(RiskReason.MissingGpa, Assert.Single(assessment.Reasons));
     }
 
-    public static TheoryData<decimal, int, RiskLevel, RiskReason, RiskReason> MismatchedCriteria => new()
+    public static TheoryData<decimal, int, RiskLevel, RiskReason> MismatchedCriteria => new()
     {
-        { 1.9m, 0, RiskLevel.High, RiskReason.HighGpaRisk, RiskReason.LowFailedCreditRisk },
-        { 3m, 21, RiskLevel.High, RiskReason.LowGpaRisk, RiskReason.HighFailedCreditRisk },
-        { 2.2m, 0, RiskLevel.Medium, RiskReason.MediumGpaRisk, RiskReason.LowFailedCreditRisk },
-        { 3m, 10, RiskLevel.Medium, RiskReason.LowGpaRisk, RiskReason.MediumFailedCreditRisk },
-        { 1.9m, 20, RiskLevel.High, RiskReason.HighGpaRisk, RiskReason.MediumFailedCreditRisk },
-        { 2m, 21, RiskLevel.High, RiskReason.MediumGpaRisk, RiskReason.HighFailedCreditRisk }
+        { 1.9m, 0, RiskLevel.High, RiskReason.HighGpaRisk },
+        { 3m, 21, RiskLevel.High, RiskReason.HighFailedCreditRisk },
+        { 2.2m, 0, RiskLevel.Medium, RiskReason.MediumGpaRisk },
+        { 3m, 10, RiskLevel.Medium, RiskReason.MediumFailedCreditRisk },
+        { 1.9m, 20, RiskLevel.High, RiskReason.HighGpaRisk },
+        { 2m, 21, RiskLevel.High, RiskReason.HighFailedCreditRisk }
     };
 
     [Theory]
     [MemberData(nameof(MismatchedCriteria))]
-    public void UsesTheHigherRiskAndReturnsBothReasons(decimal gpa, int failed, RiskLevel level,
-        RiskReason gpaReason, RiskReason failedCreditReason)
+    public void UsesTheHigherRiskAndReturnsOnlyItsReason(decimal gpa, int failed, RiskLevel level, RiskReason reason)
     {
         var assessment = service.Assess(gpa, registeredCredits: 100, failed);
 
         Assert.Equal(level, assessment.Level);
-        Assert.Equal(new[] { gpaReason, failedCreditReason }, assessment.Reasons);
+        Assert.Equal(reason, Assert.Single(assessment.Reasons));
+    }
+
+    [Fact]
+    public void ThreeFailedCreditsOutOfSevenDoesNotListTheGoodGpaAsAReason()
+    {
+        var assessment = service.Assess(3.07m, registeredCredits: 7, failedCredits: 3);
+
+        Assert.Equal(RiskLevel.High, assessment.Level);
+        Assert.Equal(RiskReason.HighFailedCreditRisk, Assert.Single(assessment.Reasons));
+        Assert.Equal("42,86%", new RiskAssessmentViewModel(assessment).RatioText);
+    }
+
+    [Fact]
+    public void ReportsMultipleIssuesWithoutListingAnOtherwiseValidRiskCriterion()
+    {
+        var assessment = service.Assess(null, registeredCredits: 0, failedCredits: 1);
+        Assert.Equal(RiskLevel.InsufficientData, assessment.Level);
+        Assert.Null(assessment.FailedCreditRatio);
+        Assert.Equal([RiskReason.MissingGpa, RiskReason.ZeroRegisteredCredits,
+            RiskReason.FailedCreditsExceedRegisteredCredits], assessment.Reasons);
     }
 
     [Fact]
@@ -133,6 +156,7 @@ public sealed class RiskAssessmentServiceTests
 
         Assert.Equal(RiskLevel.High, before.Level);
         Assert.Equal(0.25m, before.FailedCreditRatio);
+        Assert.Equal([RiskReason.HighGpaRisk, RiskReason.HighFailedCreditRisk], before.Reasons);
         Assert.Equal(RiskLevel.Low, after.Level);
         Assert.Equal(0m, after.FailedCreditRatio);
         Assert.Equal(new[] { RiskReason.LowGpaRisk, RiskReason.LowFailedCreditRisk }, after.Reasons);

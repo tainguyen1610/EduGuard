@@ -25,9 +25,13 @@ public sealed class RecommendationService
             actions.Add("Để cải thiện GPA, dành thời gian ôn tập hằng tuần cho các học phần có điểm thấp và trao đổi với giảng viên khi cần.");
         }
 
-        if (reasons.Any(reason => reason is RiskReason.MediumFailedCreditRisk or RiskReason.HighFailedCreditRisk))
+        if (reasons.Contains(RiskReason.HighFailedCreditRisk))
         {
-            actions.Add("Để giảm tỷ lệ tín chỉ trượt, rà soát các học phần chưa đạt và lập kế hoạch học lại với khối lượng tín chỉ phù hợp.");
+            actions.Add("Để giảm tỷ lệ tín chỉ trượt, ưu tiên học lại các học phần chưa đạt và trao đổi với cố vấn về thứ tự đăng ký.");
+        }
+        else if (reasons.Contains(RiskReason.MediumFailedCreditRisk))
+        {
+            actions.Add("Để giảm tỷ lệ tín chỉ trượt, cân đối số tín chỉ đăng ký với thời gian học và sắp xếp các học phần cần học lại.");
         }
 
         return actions;

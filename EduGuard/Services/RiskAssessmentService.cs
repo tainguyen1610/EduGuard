@@ -65,6 +65,13 @@ public sealed class RiskAssessmentService
             _ => (RiskLevel.Low, RiskReason.LowFailedCreditRisk)
         };
 
-        return new RiskAssessment(gpaLevel >= creditLevel ? gpaLevel : creditLevel, rate, [gpaReason, creditReason]);
+        if (gpaLevel == creditLevel)
+        {
+            return new RiskAssessment(gpaLevel, rate, [gpaReason, creditReason]);
+        }
+
+        return gpaLevel > creditLevel
+            ? new RiskAssessment(gpaLevel, rate, [gpaReason])
+            : new RiskAssessment(creditLevel, rate, [creditReason]);
     }
 }
