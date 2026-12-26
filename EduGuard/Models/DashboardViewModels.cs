@@ -28,7 +28,7 @@ public sealed record CohortDashboardViewModel(string? Term, RiskLevel? Risk, int
 
 public sealed record DashboardTermResult(int Id, string Term, decimal? Gpa, int? RegisteredCredits, int? FailedCredits)
 {
-    public string GpaText => AcademicResultViewModel.FormatGpa(Gpa) ?? "Chưa có dữ liệu";
+    public string GpaText => Gpa?.ToString("0.##", CultureInfo.GetCultureInfo("vi-VN")) ?? "Chưa có dữ liệu";
     public string RegisteredText => RegisteredCredits?.ToString(CultureInfo.InvariantCulture) ?? "Chưa có dữ liệu";
     public string FailedText => FailedCredits?.ToString(CultureInfo.InvariantCulture) ?? "Chưa có dữ liệu";
 }

@@ -8,7 +8,7 @@ namespace EduGuard.Controllers
     {
         public IActionResult Index()
         {
-            return RedirectToAction(nameof(DashboardController.Index), "Dashboard");
+            return View();
         }
 
         public IActionResult Privacy()

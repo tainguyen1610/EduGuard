@@ -1,0 +1,37 @@
+@using System.Globalization
+@model SelfAssessmentInput
+@{
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    string Score(decimal? n) => n?.ToString("0.##", vi) ?? "Chưa nhập";
+    var latest = Model.Terms.LastOrDefault();
+}
+@if (Model.Terms.Count > 0)
+{
+    <section data-gpa-history class="self-history">
+        <h3>Xu hướng GPA</h3>
+        <div class="dashboard-chart-scroll"><canvas data-gpa-chart aria-label="GPA qua các học kỳ" role="img"></canvas></div>
+        <div class="dashboard-chart-scroll"><table><caption>Thông số theo học kỳ</caption><thead><tr><th>Học kỳ</th><th>GPA học kỳ</th><th>GPA tích lũy</th><th>Tín chỉ đăng ký</th><th>Tín chỉ trượt</th></tr></thead><tbody>
+        @for (var i = 0; i < Model.Terms.Count; i++)
+        {
+            var term = Model.Terms[i];
+            <tr data-gpa-term="HK @(i + 1)" data-gpa="@term.GpaValue?.ToString(CultureInfo.InvariantCulture)">
+                <th>@(i + 1)</th><td>@Score(term.GpaValue)</td><td>@Score(term.CumulativeValue)</td>
+                <td>@(term.RegisteredValue?.ToString() ?? "Chưa nhập")</td><td>@(term.FailedValue?.ToString() ?? "Chưa nhập")</td>
+            </tr>
+        }
+        </tbody></table></div>
+        @if (Model.Terms.Count >= 2 && latest?.GpaValue is >= 0 and <= 4 && Model.Terms[^2].GpaValue is decimal previous && previous is >= 0 and <= 4)
+        {
+            var delta = latest.GpaValue.Value - previous;
+            <p>GPA so với kỳ trước: @(delta == 0 ? "giữ nguyên" : (delta > 0 ? "tăng " : "giảm ") + Score(Math.Abs(delta)) + " điểm").</p>
+        }
+    </section>
+}
+<h3>Bối cảnh và kế hoạch</h3>
+<dl class="self-stats">
+    <div><dt>Xét tuyển</dt><dd>@(Model.AdmissionMethod ?? "Chưa nhập") · @(Model.AdmissionScore ?? "Chưa nhập điểm")</dd></div>
+    <div><dt>Tín chỉ còn nợ / dự kiến</dt><dd>@(Model.Debt?.ToString() ?? "—") / @(Model.Planned?.ToString() ?? "—")</dd></div>
+    <div><dt>Số học phần (thấp / trung bình / cao)</dt><dd>@(Model.LowCourses?.ToString() ?? "—") / @(Model.MediumCourses?.ToString() ?? "—") / @(Model.HighCourses?.ToString() ?? "—")</dd></div>
+</dl>
+@if (Model.Debt > 0) { <p>Bạn còn nợ @Model.Debt tín chỉ. Hãy đối chiếu lịch học lại với kế hoạch đăng ký kỳ tới.</p> }
+@if (Model.HighCourses > 0) { <p>Bạn dự kiến học @Model.HighCourses học phần thuộc nhóm có tỷ lệ trượt lịch sử cao. Hãy xem lại yêu cầu đầu vào của các học phần này với cố vấn.</p> }

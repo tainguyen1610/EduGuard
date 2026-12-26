@@ -186,6 +186,7 @@ public sealed class StudentsController(AppDbContext db) : Controller
             return View(viewName, await BuildFormAsync(input, studentId, cancellationToken));
         }
 
+        TempData["Success"] = "Đã lưu hồ sơ sinh viên.";
         return RedirectToAction(nameof(Details), new { id = student.Id });
     }
 

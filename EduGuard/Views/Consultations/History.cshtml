@@ -11,13 +11,14 @@
     </div>
     <a class="portal-button" asp-action="Create" asp-route-id="@Model.Student.Id">Ghi nhận tư vấn</a>
 </header>
+<partial name="_ListTools" model="true" />
 @if (Model.Entries.Count == 0)
 {
     <p class="workspace-card workspace-empty">Chưa có lần tư vấn nào.</p>
 }
 @foreach (var entry in Model.Entries)
 {
-    <article class="workspace-card student-details consultation-entry">
+    <article data-list-item data-status="@entry.Status" class="workspace-card student-details consultation-entry">
         <h2>@entry.Status</h2>
         <p class="workspace-context">@entry.AdvisorName · <time datetime="@entry.CreatedAtUtc.ToString("O")">@entry.CreatedAtUtc.UtcDateTime.ToString("dd/MM/yyyy HH:mm") UTC</time></p>
         <h3>Ghi chú nội bộ</h3>
@@ -25,3 +26,4 @@
         <a class="workspace-back" asp-action="EditStatus" asp-route-id="@entry.Id">Cập nhật trạng thái</a>
     </article>
 }
+

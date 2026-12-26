@@ -1,0 +1,6 @@
+@model bool
+<div class="list-tools" data-list-tools hidden>
+    @if (Model) { <label>Trạng thái<select data-list-status><option value="">Tất cả trạng thái</option>@foreach (var s in ConsultationStatuses.All) { <option>@s</option> }</select></label> }
+    else { <label>Mã hoặc tên sinh viên<input type="search" data-list-search /></label> }
+    <button type="button" data-prev>Trang trước</button><span data-list-count role="status"></span><button type="button" data-next>Trang sau</button>
+</div>

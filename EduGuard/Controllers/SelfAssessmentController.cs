@@ -11,17 +11,18 @@ namespace EduGuard.Controllers;
 public sealed class SelfAssessmentController(RiskAssessmentService risks, RecommendationService recommendations) : Controller
 {
     [HttpGet]
-    public IActionResult Index() => View(new SelfAssessmentViewModel(new SelfAssessmentInput()));
+    public IActionResult Index() => View(new SelfAssessmentViewModel(new SelfAssessmentInput { Terms = [new()] }));
 
-    [HttpPost, ValidateAntiForgeryToken]
+    [HttpPost, ValidateAntiForgeryToken, RequestFormLimits(ValueCountLimit = 200, ValueLengthLimit = 2048)]
     public IActionResult Index([FromForm, Bind(Prefix = nameof(SelfAssessmentViewModel.Input))] SelfAssessmentInput input)
     {
         if (!ModelState.IsValid)
             return View(new SelfAssessmentViewModel(input));
 
-        var gpa = input.GpaValue;
-        var registered = input.RegisteredValue;
-        var failed = input.FailedValue;
+        var latest = input.Terms.LastOrDefault() ?? (AssessmentTerm)input;
+        var gpa = latest.GpaValue;
+        var registered = latest.RegisteredValue;
+        var failed = latest.FailedValue;
         var risk = risks.Assess(gpa, registered, failed);
         var report = new SelfAssessmentReport(gpa, registered, failed,
             new RiskAssessmentViewModel(risk), recommendations.Recommend(risk));

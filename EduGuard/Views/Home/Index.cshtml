@@ -1,8 +1,22 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@{ Layout = "_PortalLayout"; ViewData["Title"] = "Theo dõi học tập"; }
+<header class="landing-nav"><nav class="landing-wrap" aria-label="Điều hướng chính">
+    <a class="brand" asp-controller="Home" asp-action="Index"><span class="brand-symbol" aria-hidden="true"></span>EduGuard</a>
+    <a class="portal-button portal-button-outline" asp-controller="Account" asp-action="Login"><i class="ui-icon i-login" aria-hidden="true"></i>Đăng nhập</a>
+</nav></header>
+<main class="landing-wrap">
+    <section class="landing-hero"><div>
+        <h1>Hiểu kết quả.<br /><em>Chủ động học tập.</em></h1>
+        <p>Xem lại từng học kỳ, nhận biết sớm khó khăn và tìm bước tiếp theo cho kế hoạch học tập của bạn.</p>
+        <a class="portal-button" asp-controller="SelfAssessment" asp-action="Index">Bắt đầu đánh giá <i class="ui-icon i-arrow" aria-hidden="true"></i></a>
+        <small>Bạn có thể tự đánh giá ngay, không cần tài khoản.</small>
+    </div><img src="~/images/study-desk.svg" width="600" height="440" alt="Minh họa sách mở, bút chì và mũ tốt nghiệp trên bàn học" /></section>
+    <section class="landing-section" aria-labelledby="features"><h2 id="features">EduGuard hỗ trợ bạn thế nào?</h2>
+        <div class="feature-grid">
+            <article><i class="ui-icon i-check" aria-hidden="true"></i><h3>Tự đánh giá</h3><p>Nhập GPA và tín chỉ từng kỳ để xem mức nguy cơ, nguyên nhân và gợi ý hỗ trợ.</p></article>
+            <article><i class="ui-icon i-chart" aria-hidden="true"></i><h3>Theo dõi tiến độ</h3><p>Xem kết quả chính thức và xu hướng GPA trong không gian học tập của bạn.</p></article>
+            <article><i class="ui-icon i-chat" aria-hidden="true"></i><h3>Đồng hành cùng cố vấn</h3><p>Cố vấn ghi nhận hỗ trợ cho sinh viên được phân công. Sinh viên theo dõi trạng thái tư vấn của mình.</p></article>
+        </div>
+    </section>
+    <section class="landing-steps"><h2>Cách sử dụng</h2><ol><li>Chọn <strong>Bắt đầu đánh giá</strong>.</li><li>Nhập thông số học kỳ và kế hoạch sắp tới.</li><li>Đọc nguyên nhân, khuyến nghị và lưu phiếu nếu cần.</li></ol></section>
+</main>
+<footer class="landing-footer"><div class="landing-wrap"><strong>EduGuard</strong><span>OUTO Team</span></div></footer>

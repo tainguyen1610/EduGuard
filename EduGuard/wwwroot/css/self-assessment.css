@@ -91,3 +91,105 @@
 @media (max-width: 24rem) {
     .self-credit-fields { grid-template-columns: minmax(0, 1fr); }
 }
+
+.self-grid {
+    grid-template-columns: minmax(0,1.16fr) minmax(0,1fr);
+}
+.self-form fieldset {
+    margin: 0;
+    padding: 1rem;
+    min-width: 0;
+    border: 1px solid #d2e3e2;
+    border-radius: .8rem;
+}
+.self-form legend {
+    color: var(--teal-dark);
+    font-weight: 700;
+    padding: 0 .35rem;
+}
+.self-form label {
+    display: grid;
+    gap: .3rem;
+    font-size: .89rem;
+    font-weight: 600;
+    align-content: start;
+}
+.self-form input {
+    width: 100%;
+    min-width: 0;
+    font: inherit;
+    padding: .65rem;
+    border: 1px solid var(--line);
+    border-radius: .5rem;
+}
+.field-pair,.course-groups {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: .8rem;
+}
+.course-groups {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    margin-top: .6rem;
+}
+.term-row {
+    border-top: 1px solid #d2e3e2;
+    margin-top: 1rem;
+}
+.term-row h4 {
+    margin: .8rem 0;
+}
+.form-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+    margin-top: .8rem;
+}
+.form-tools button,.self-nav .self-login {
+    border: 1px solid #80afa5;
+    border-radius: .55rem;
+    background: white;
+    color: var(--teal-dark);
+    font: inherit;
+    font-weight: 650;
+    padding: .55rem .9rem;
+    text-decoration: none;
+    cursor: pointer;
+}
+.form-tools button:hover,.self-nav .self-login:hover {
+    background: #dbf3ec;
+}
+.form-tools button:disabled {
+    opacity: .5;
+    cursor: default;
+}
+.self-history {
+    margin: 1rem 0;
+}
+.self-history table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+.self-history td,.self-history th {
+    padding: .4rem;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+}
+.self-history caption {
+    text-align: left;
+    font-weight: 650;
+}
+.self-history .dashboard-chart-scroll {
+    overflow-x: auto;
+    max-width: 100%;
+}
+@media(max-width:48rem) {
+    .self-grid {
+        grid-template-columns: minmax(0,1fr);
+    }
+}
+@media(max-width:26rem) {
+    .field-pair,.course-groups {
+        grid-template-columns: minmax(0,1fr);
+    }
+}

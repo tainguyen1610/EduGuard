@@ -1,0 +1,10 @@
+@model AssessmentTerm
+<div class="term-row">
+    <h4>Học kỳ <span class="term-number"></span></h4>
+    <div class="field-pair">
+        <label>GPA học kỳ<input asp-for="Gpa" inputmode="decimal" maxlength="28" /></label>
+        <label>GPA tích lũy<input asp-for="CumulativeGpa" inputmode="decimal" maxlength="28" /></label>
+        <label>Tín chỉ đăng ký<input asp-for="RegisteredCredits" inputmode="numeric" maxlength="28" /></label>
+        <label>Tín chỉ trượt<input asp-for="FailedCredits" inputmode="numeric" maxlength="28" /></label>
+    </div>
+</div>

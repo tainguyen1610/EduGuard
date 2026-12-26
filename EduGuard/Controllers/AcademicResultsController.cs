@@ -197,6 +197,7 @@ public sealed class AcademicResultsController(AppDbContext db, RiskAssessmentSer
             return View(viewName, await BuildFormAsync(input, resultId, cancellationToken));
         }
 
+        TempData["Success"] = "Đã lưu kết quả học tập.";
         return RedirectToAction(nameof(Details), new { id = result.Id });
     }
 

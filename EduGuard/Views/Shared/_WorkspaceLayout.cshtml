@@ -14,31 +14,35 @@
     <title>@ViewData["Title"] | EduGuard</title>
     <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/lib/be-vietnam-pro/font.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/design.css" asp-append-version="true" />
+    <script src="~/js/interface.js" asp-append-version="true" defer></script>
 </head>
 <body>
     <a class="workspace-skip" href="#workspace-main">Đến nội dung chính</a>
     <div class="workspace-shell">
-        <aside class="workspace-sidebar">
+        <aside class="workspace-sidebar" id="workspace-sidebar">
             <a asp-controller="Dashboard" asp-action="Index" class="brand workspace-brand">
                 <span class="brand-symbol" aria-hidden="true"></span>
                 <span>EduGuard</span>
             </a>
             <nav class="workspace-nav" aria-label="Điều hướng chính">
                 <a asp-controller="Dashboard" asp-action="Index"
-                   aria-current="@(controller == "Dashboard" ? "location" : null)">Tổng quan</a>
+                   aria-current="@(controller == "Dashboard" ? "location" : null)"><i aria-hidden="true" class="ui-icon i-grid"></i>Tổng quan</a>
                 <a asp-controller="Students" asp-action="Index"
-                   aria-current="@(controller == "Students" ? "location" : null)">@studentsLabel</a>
+                   aria-current="@(controller == "Students" ? "location" : null)"><i aria-hidden="true" class="ui-icon i-people"></i>@studentsLabel</a>
                 <a asp-controller="AcademicResults" asp-action="Index"
-                   aria-current="@(controller == "AcademicResults" ? "location" : null)">Kết quả học tập</a>
+                   aria-current="@(controller == "AcademicResults" ? "location" : null)"><i aria-hidden="true" class="ui-icon i-book"></i>Kết quả học tập</a>
                 @if (isStudent || User.IsInRole(nameof(AccountRole.Advisor)))
                 {
                     <a asp-controller="Consultations" asp-action="Index"
-                       aria-current="@(controller == "Consultations" ? "location" : null)">@(isStudent ? "Trạng thái tư vấn" : "Tư vấn sinh viên")</a>
+                       aria-current="@(controller == "Consultations" ? "location" : null)"><i aria-hidden="true" class="ui-icon i-chat"></i>@(isStudent ? "Trạng thái tư vấn" : "Tư vấn sinh viên")</a>
                 }
             </nav>
         </aside>
         <div class="workspace-panel">
             <header class="workspace-header">
+                <button type="button" data-sidebar aria-controls="workspace-sidebar" aria-expanded="true" aria-label="Thu gọn điều hướng" class="icon-button"><i class="ui-icon i-sidebar" aria-hidden="true"></i></button>
                 <div class="workspace-account">
                     <strong>@User.Identity?.Name</strong>
                     <span>@roleLabel</span>
@@ -48,6 +52,7 @@
                 </form>
             </header>
             <main class="workspace-main" id="workspace-main" tabindex="-1">
+                @if (TempData["Success"] is string success) { <p class="success-message" role="status">@success</p> }
                 @RenderBody()
             </main>
         </div>

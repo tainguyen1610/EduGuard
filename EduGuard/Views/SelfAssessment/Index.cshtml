@@ -11,46 +11,56 @@
 <div class="self-page">
     <header class="self-nav">
         <div class="self-wrap">
-            <span class="brand"><span class="brand-symbol" aria-hidden="true"></span>EduGuard</span>
+            <a class="brand" asp-controller="Home" asp-action="Index"><span class="brand-symbol" aria-hidden="true"></span>EduGuard</a>
             @if (User.Identity?.IsAuthenticated == true)
             {
                 <a asp-controller="Dashboard" asp-action="Index">Về tổng quan</a>
             }
             else
             {
-                <a asp-controller="Account" asp-action="Login">Đăng nhập</a>
+                <a class="self-login" asp-controller="Account" asp-action="Login"><i class="ui-icon i-login" aria-hidden="true"></i> Đăng nhập</a>
             }
         </div>
     </header>
     <main class="self-wrap">
         <header class="self-intro">
             <h1>Tự đánh giá nguy cơ học tập</h1>
-            <p>Nhập kết quả của một học kỳ để xem mức nguy cơ và gợi ý cho kế hoạch học tập của bạn.</p>
+            <p>Theo dõi quá trình học tập và chuẩn bị kế hoạch cho học kỳ tới.</p>
         </header>
         <div class="self-grid">
             <section class="self-card self-form" aria-labelledby="input-title">
-                <h2 id="input-title">Thông số học kỳ</h2>
+                <h2 id="input-title">Quá trình học tập</h2>
                 <p class="self-hint" id="input-help">Nếu chưa có số liệu, bạn có thể để trống ô tương ứng.</p>
                 <form asp-action="Index" asp-fragment="phieu-danh-gia" method="post" asp-antiforgery="true" autocomplete="off" aria-describedby="input-help">
-                    <div class="login-field">
-                        <label asp-for="Input.Gpa">Điểm trung bình học kỳ (GPA)</label>
-                        <input asp-for="Input.Gpa" inputmode="decimal" maxlength="@SelfAssessmentInput.MaxNumberLength" aria-describedby="gpa-help gpa-error" />
-                        <small id="gpa-help">Thang điểm 0–4. Có thể nhập 2,75 hoặc 2.75.</small>
-                        <span asp-validation-for="Input.Gpa" class="field-error" id="gpa-error"></span>
-                    </div>
-                    <div class="self-credit-fields">
-                        <div class="login-field">
-                            <label asp-for="Input.RegisteredCredits"></label>
-                            <input asp-for="Input.RegisteredCredits" inputmode="numeric" maxlength="@SelfAssessmentInput.MaxNumberLength" aria-describedby="registered-error" />
-                            <span asp-validation-for="Input.RegisteredCredits" id="registered-error" class="field-error"></span>
+                    <div asp-validation-summary="All" class="login-alert" role="alert"></div>
+                    <fieldset><legend>Thông tin xét tuyển</legend><div class="field-pair">
+                        <label>Phương thức xét tuyển<input asp-for="Input.AdmissionMethod" maxlength="80" placeholder="Ví dụ: xét học bạ" /></label>
+                        <label>Điểm xét tuyển<input asp-for="Input.AdmissionScore" inputmode="decimal" /></label>
+                    </div></fieldset>
+                    <fieldset><legend>Các học kỳ</legend>
+                        <p class="self-hint">Nhập theo thứ tự từ cũ đến mới. Mức nguy cơ dựa trên học kỳ cuối.</p>
+                        <div data-terms>
+                        @for (var i = 0; i < Model.Input.Terms.Count; i++)
+                        {
+                            <partial name="_Term" for="Input.Terms[i]" />
+                        }
                         </div>
-                        <div class="login-field">
-                            <label asp-for="Input.FailedCredits"></label>
-                            <input asp-for="Input.FailedCredits" inputmode="numeric" maxlength="@SelfAssessmentInput.MaxNumberLength" aria-describedby="failed-error" />
-                            <span asp-validation-for="Input.FailedCredits" id="failed-error" class="field-error"></span>
-                        </div>
-                    </div>
-                    <button type="submit" class="portal-button">Phân tích và đánh giá nguy cơ</button>
+                        <template id="term-template">
+                            @await Html.PartialAsync("_Term", new AssessmentTerm(), new ViewDataDictionary(ViewData) { TemplateInfo = { HtmlFieldPrefix = "Input.Terms[INDEX]" } })
+                        </template>
+                        <div class="form-tools"><button type="button" data-add>Thêm học kỳ</button><button type="button" data-remove>Xóa học kỳ cuối</button></div>
+                    </fieldset>
+                    <fieldset><legend>Kế hoạch học kỳ tới</legend><div class="field-pair">
+                        <label>Tổng tín chỉ còn nợ<input asp-for="Input.Debt" min="0" /></label>
+                        <label>Tín chỉ dự kiến<input asp-for="Input.Planned" min="0" /></label>
+                    </div><p class="self-hint">Số học phần theo nhóm tỷ lệ trượt lịch sử do trường cung cấp. Để trống nếu chưa biết.</p>
+                    <div class="course-groups">
+                        <label>Nhóm thấp<input asp-for="Input.LowCourses" min="0" /></label>
+                        <label>Nhóm trung bình<input asp-for="Input.MediumCourses" min="0" /></label>
+                        <label>Nhóm cao<input asp-for="Input.HighCourses" min="0" /></label>
+                    </div></fieldset>
+                    <div class="form-tools"><button type="button" data-sample>Nạp dữ liệu mẫu</button></div>
+                    <button type="submit" class="portal-button">@(Model.Report is null ? "Phân tích và đánh giá nguy cơ" : "Đánh giá lại")</button>
                     <p class="self-privacy">Dữ liệu bạn nhập chỉ dùng để lập phiếu này.</p>
                 </form>
             </section>
@@ -58,16 +68,17 @@
             {
                 <section id="phieu-danh-gia" tabindex="-1" class="self-card self-sheet" aria-labelledby="report-title">
                     <div class="self-sheet-head">
-                        <h2 id="report-title">Phiếu đánh giá</h2>
+                        <div class="report-heading"><h2 id="report-title">Phiếu đánh giá</h2><button type="button" data-print class="print-button"><i class="ui-icon i-print" aria-hidden="true"></i> In / Lưu PDF</button></div>
                         <p>Mức nguy cơ <strong class="self-level @report.Risk.BadgeClass">@report.Risk.Label</strong></p>
                     </div>
                     <div class="self-sheet-body">
                         <dl class="self-stats">
-                            <div><dt>GPA</dt><dd>@(report.Gpa?.ToString("0.############################", CultureInfo.GetCultureInfo("vi-VN")) ?? "Chưa nhập")</dd></div>
+                            <div><dt>GPA</dt><dd>@(report.Gpa?.ToString("0.##", CultureInfo.GetCultureInfo("vi-VN")) ?? "Chưa nhập")</dd></div>
                             <div><dt>Tín chỉ đăng ký</dt><dd>@(report.RegisteredCredits?.ToString() ?? "Chưa nhập")</dd></div>
                             <div><dt>Tín chỉ trượt</dt><dd>@(report.FailedCredits?.ToString() ?? "Chưa nhập")</dd></div>
                             <div><dt>Tỷ lệ tín chỉ trượt</dt><dd>@(report.Risk.RatioText ?? "Chưa tính được")</dd></div>
                         </dl>
+                        <partial name="_HistoryReport" model="Model.Input" />
                         <h3>Nguyên nhân đánh giá</h3>
                         <ul>
                             @foreach (var reason in report.Risk.Assessment.Reasons)
@@ -102,3 +113,6 @@
         </div>
     </main>
 </div>
+<script src="~/lib/chartjs/chart.umd.min.js" defer></script>
+<script src="~/js/dashboard.js" asp-append-version="true" defer></script>
+<script src="~/js/self-assessment.js" asp-append-version="true" defer></script>

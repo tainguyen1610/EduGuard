@@ -24,7 +24,7 @@ public sealed record RiskAssessmentViewModel(RiskAssessment Assessment)
     };
 
     public string? RatioText =>
-        Assessment.FailedCreditRatio?.ToString("0.##########%", CultureInfo.GetCultureInfo("vi-VN"));
+        Assessment.FailedCreditRatio?.ToString("0.##%", CultureInfo.GetCultureInfo("vi-VN"));
 
     public static string Describe(RiskReason reason) => reason switch
     {

@@ -1,91 +1,56 @@
 (() => {
-    const history = document.querySelector("[data-gpa-history]");
-    const canvas = history?.querySelector("[data-gpa-chart]");
-    const context = canvas?.getContext("2d");
-    if (!context) {
-        return;
-    }
-
-    const points = Array.from(history.querySelectorAll("[data-gpa-term]"), row => {
-        const raw = row.dataset.gpa;
-        const gpa = raw == null || raw === "" ? null : Number(raw);
-        return { term: row.dataset.gpaTerm, gpa: gpa !== null && gpa >= 0 && gpa <= 4 ? gpa : null };
-    });
-    const viewport = canvas.parentElement;
-    const colors = getComputedStyle(canvas);
-    const ink = colors.getPropertyValue("--muted").trim();
-    const line = colors.getPropertyValue("--line").trim();
-    const teal = colors.getPropertyValue("--teal").trim();
-    const paper = colors.getPropertyValue("--paper").trim();
-
-    function draw() {
-        const width = Math.max(viewport.clientWidth, 250, 72 + (points.length - 1) * 78);
-        const height = 225;
-        const scale = window.devicePixelRatio || 1;
-        canvas.width = Math.round(width * scale);
-        canvas.height = Math.round(height * scale);
-        canvas.style.width = `${width}px`;
-        canvas.style.height = `${height}px`;
-        context.setTransform(scale, 0, 0, scale, 0, 0);
-
-        const left = 39;
-        const right = width - 36;
-        const top = 18;
-        const bottom = height - 38;
-        const step = (right - left) / Math.max(1, points.length - 1);
-        const x = index => points.length === 1 ? (left + right) / 2 : left + index * step;
-        const y = gpa => bottom - gpa / 4 * (bottom - top);
-
-        context.font = "12px system-ui, sans-serif";
-        context.fillStyle = ink;
-        context.textBaseline = "middle";
-        context.textAlign = "right";
-        context.strokeStyle = line;
-        context.lineWidth = 1;
-        for (let tick = 0; tick <= 4; tick++) {
-            context.beginPath();
-            context.moveTo(left, y(tick));
-            context.lineTo(right, y(tick));
-            context.stroke();
-            context.fillText(String(tick), left - 8, y(tick));
+    if (!window.Chart) return;
+    const number = new Intl.NumberFormat('vi-VN', {maximumFractionDigits:2});
+    const pointLabels = {
+        id: 'pointLabels',
+        afterDatasetsDraw(chart) {
+            const ctx = chart.ctx;
+            ctx.save();
+            ctx.font = '600 12px "Segoe UI", sans-serif';
+            ctx.fillStyle = '#12354b';
+            ctx.textAlign = 'center';
+            chart.getDatasetMeta(0).data.forEach((p, i) => {
+                const value = chart.data.datasets[0].data[i];
+                if (value !== null) ctx.fillText(number.format(value), p.x, p.y - 9);
+            });
+            ctx.restore();
         }
-
-        context.textAlign = "center";
-        points.forEach((point, index) => context.fillText(point.term, x(index), bottom + 20, Math.max(64, step - 8)));
-
-        context.strokeStyle = teal;
-        context.lineWidth = 2.5;
-        context.lineJoin = "round";
-        context.beginPath();
-        let preceding = false;
-        points.forEach((point, index) => {
-            if (point.gpa === null) {
-                preceding = false;
-                return;
-            }
-
-            if (preceding) {
-                context.lineTo(x(index), y(point.gpa));
-            } else {
-                context.moveTo(x(index), y(point.gpa));
-            }
-            preceding = true;
+    };
+    document.querySelectorAll('[data-gpa-history]').forEach(panel => {
+        const canvas = panel.querySelector('[data-gpa-chart]');
+        if (!canvas) return;
+        const rows = Array.from(panel.querySelectorAll('[data-gpa-term]'));
+        const labels = rows.map(row => row.dataset.gpaTerm);
+        const data = rows.map(row => {
+            const v = Number(row.dataset.gpa);
+            return row.dataset.gpa && Number.isFinite(v) && v >= 0 && v <= 4 ? v : null;
         });
-        context.stroke();
-
-        context.fillStyle = teal;
-        context.strokeStyle = paper;
-        context.lineWidth = 1.5;
-        points.forEach((point, index) => {
-            if (point.gpa !== null) {
-                context.beginPath();
-                context.arc(x(index), y(point.gpa), 4.5, 0, Math.PI * 2);
-                context.fill();
-                context.stroke();
+        const frame = document.createElement('div');
+        frame.style.height = '245px';
+        frame.style.minWidth = Math.max(320, labels.length * Math.max(68, ...labels.map(s => s.length * 8 + 18))) + 'px';
+        canvas.before(frame);
+        frame.append(canvas);
+        new Chart(canvas, {type:'line', plugins:[pointLabels], data:{labels, datasets:[{
+            label:'GPA', data, fill:'origin', spanGaps:false, cubicInterpolationMode:'monotone', tension:0.35,
+            pointRadius:4, pointHoverRadius:6, pointBackgroundColor:'#fff', borderColor:'#087762',
+            backgroundColor: ({chart}) => {
+                const fill = chart.ctx.createLinearGradient(0, 0, 0, chart.height || 245);
+                fill.addColorStop(0, '#29ad917a'); fill.addColorStop(1, '#29ad9105'); return fill;
             }
-        });
+        }]}, options:{responsive:true, maintainAspectRatio:false, animation:false, locale:'vi-VN',
+            layout:{padding:{top:20,left:8,right:8}}, plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'GPA: '+number.format(c.parsed.y)}}},
+            scales:{y:{min:0,max:4,ticks:{stepSize:1}},x:{offset:true,ticks:{autoSkip:false,maxRotation:0},grid:{display:false}}}
+        }});
+    });
+    const donut = document.querySelector('[data-donut]');
+    if (donut) {
+        const rows = Array.from(document.querySelectorAll('.dashboard-legend li'));
+        const counts = rows.map(row => Number(row.querySelector('strong').textContent));
+        if (!counts.some(Boolean)) return;
+        new Chart(donut,{type:'doughnut',data:{labels:rows.map(row=>row.children[1].textContent),
+            datasets:[{data:counts,backgroundColor:rows.map(row=>getComputedStyle(row.firstElementChild).backgroundColor),borderWidth:2}]},
+            options:{cutout:'74%',animation:false,plugins:{legend:{display:false},tooltip:{callbacks:{
+                label:c=>c.label+' · '+c.raw+' sinh viên ('+number.format(100*c.raw/counts.reduce((a,b)=>a+b,0))+'%)'
+            }}}}});
     }
-
-    draw();
-    new ResizeObserver(draw).observe(viewport);
 })();

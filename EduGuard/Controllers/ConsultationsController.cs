@@ -48,8 +48,9 @@ public sealed class ConsultationsController(ConsultationService consultations) :
             return student is null ? NotFound() : View(new ConsultationCreateViewModel(student, input));
         }
 
-        return await consultations.CreateAsync(advisorId, id, input, ct)
-            ? RedirectToAction(nameof(History), new { id }) : NotFound();
+        if (!await consultations.CreateAsync(advisorId, id, input, ct)) return NotFound();
+        TempData["Success"] = "Đã ghi nhận tư vấn.";
+        return RedirectToAction(nameof(History), new { id });
     }
 
     [HttpGet, Authorize(Roles = nameof(AccountRole.Advisor))]
@@ -69,7 +70,8 @@ public sealed class ConsultationsController(ConsultationService consultations) :
         if (model is null) return NotFound();
         if (!ModelState.IsValid) return View(model with { Input = input });
 
-        return await consultations.UpdateStatusAsync(advisorId, id, input.Status!, ct)
-            ? RedirectToAction(nameof(History), new { id = model.StudentId }) : NotFound();
+        if (!await consultations.UpdateStatusAsync(advisorId, id, input.Status!, ct)) return NotFound();
+        TempData["Success"] = "Đã cập nhật trạng thái tư vấn.";
+        return RedirectToAction(nameof(History), new { id = model.StudentId });
     }
 }
