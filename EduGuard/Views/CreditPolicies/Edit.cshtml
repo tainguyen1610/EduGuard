@@ -1,0 +1,17 @@
+@model CreditPolicyInput
+@{ Layout = "_WorkspaceLayout"; ViewData["Title"] = "Thiết lập tín chỉ"; }
+<header class="workspace-heading"><h1>Thiết lập tín chỉ</h1></header>
+<form asp-action="Edit" asp-route-id="@ViewData["PolicyId"]" method="post" asp-antiforgery="true" class="workspace-card student-editor">
+<div asp-validation-summary="All" class="login-alert" role="alert"></div>
+<div class="student-fields">
+<div class="workspace-field"><label asp-for="Program">Chương trình đào tạo</label><input asp-for="Program" maxlength="200" /></div>
+<div class="workspace-field"><label asp-for="Cohort">Khóa tuyển sinh (trống để mặc định)</label><input asp-for="Cohort" /></div>
+<div class="workspace-field"><label asp-for="TotalCredits">Tổng tín chỉ</label><input asp-for="TotalCredits" /></div>
+<div class="workspace-field"><label asp-for="MainSemesters">Số học kỳ chính</label><input asp-for="MainSemesters" /></div>
+<div class="workspace-field"><label asp-for="ApprovedOverloadLimit">Trần ngoại lệ đã duyệt</label><input asp-for="ApprovedOverloadLimit" /></div>
+<div class="workspace-field"><label asp-for="Source">Căn cứ và phiên bản quy định</label><input asp-for="Source" maxlength="400" /></div>
+<label><input asp-for="IsVerified" /> Đã xác minh cấu hình</label>
+<label><input asp-for="AllowsUnderloadException" /> Cho phép ngoại lệ dưới mức tối thiểu</label>
+</div><div class="workspace-actions"><button type="submit" class="portal-button">Lưu cấu hình</button>
+<a asp-action="Index" class="portal-button portal-button-outline">Quay lại</a></div>
+</form>

@@ -18,6 +18,11 @@
         <span asp-validation-for="Input.Program" id="program-error" class="field-error"></span>
     </div>
     <div class="workspace-field">
+        <label asp-for="Input.AdmissionCohort"></label>
+        <input asp-for="Input.AdmissionCohort" placeholder="Để trống nếu chưa xác định" />
+        <span asp-validation-for="Input.AdmissionCohort" class="field-error"></span>
+    </div>
+    <div class="workspace-field">
         <label asp-for="Input.AdvisorId"></label>
         <select asp-for="Input.AdvisorId" asp-items="Model.Advisors" aria-describedby="advisor-error" required>
             <option value="">Chọn cố vấn</option>

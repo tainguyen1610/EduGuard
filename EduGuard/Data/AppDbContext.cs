@@ -5,6 +5,7 @@ namespace EduGuard.Data;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
+    public DbSet<CreditPolicy> CreditPolicies => Set<CreditPolicy>();
     public DbSet<Account> Accounts => Set<Account>();
     public DbSet<StudentProfile> StudentProfiles => Set<StudentProfile>();
     public DbSet<AcademicResult> AcademicResults => Set<AcademicResult>();
@@ -13,6 +14,21 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<CreditPolicy>(entity =>
+        {
+            entity.Property(p => p.Program).HasMaxLength(200);
+            entity.Property(p => p.Source).HasMaxLength(400);
+            entity.HasIndex(p => new { p.Program, p.Cohort }).IsUnique();
+            entity.HasData(
+                new CreditPolicy { Id = 1, Program = "Công nghệ thông tin", TotalCredits = 126, MainSemesters = 8, Source = "EduGuard · 126 tín chỉ do người dùng cung cấp" },
+                new CreditPolicy { Id = 2, Program = "Quản trị kinh doanh", TotalCredits = 123, MainSemesters = 8 },
+                new CreditPolicy { Id = 3, Program = "Công nghệ kỹ thuật ô tô", TotalCredits = 135, MainSemesters = 8 },
+                new CreditPolicy { Id = 4, Program = "Logistics và Quản lý chuỗi cung ứng", TotalCredits = 125, MainSemesters = 8 },
+                new CreditPolicy { Id = 5, Program = "Kế Toán", TotalCredits = 122, MainSemesters = 8 },
+                new CreditPolicy { Id = 6, Program = "Quản trị khách sạn", TotalCredits = 124, MainSemesters = 8 },
+                new CreditPolicy { Id = 7, Program = "Luật kinh tế", TotalCredits = 121, MainSemesters = 8 });
+        });
 
         modelBuilder.Entity<Account>(entity =>
         {
@@ -48,6 +64,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             entity.ToTable("AcademicResults", table =>
             {
+                table.HasCheckConstraint("CK_AcademicResults_CumulativeGpa", "[CumulativeGpa] IS NULL OR [CumulativeGpa] BETWEEN 0 AND 4");
                 table.HasCheckConstraint("CK_AcademicResults_Gpa", "[Gpa] IS NULL OR [Gpa] BETWEEN 0 AND 4");
                 table.HasCheckConstraint("CK_AcademicResults_RegisteredCredits", "[RegisteredCredits] IS NULL OR [RegisteredCredits] >= 0");
                 table.HasCheckConstraint("CK_AcademicResults_FailedCredits", "[FailedCredits] IS NULL OR [FailedCredits] >= 0");
@@ -57,6 +74,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
             entity.Property(result => result.Term).HasMaxLength(32);
             entity.Property(result => result.Gpa).HasPrecision(5, 4);
+            entity.Property(result => result.CumulativeGpa).HasPrecision(5, 4);
+            entity.Property(result => result.CreditExceptionReason).HasMaxLength(400);
+            entity.HasOne<Account>().WithMany().HasForeignKey(r => r.CreditConfirmedById).OnDelete(DeleteBehavior.NoAction);
             entity.HasIndex(result => new { result.StudentId, result.Term }).IsUnique();
             entity.HasOne(result => result.Student)
                 .WithMany()

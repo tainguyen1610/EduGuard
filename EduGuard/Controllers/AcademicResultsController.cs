@@ -131,6 +131,9 @@ public sealed class AcademicResultsController(AppDbContext db, RiskAssessmentSer
             StudentId = result.StudentId,
             Term = result.Term,
             Gpa = AcademicResultViewModel.FormatGpa(result.Gpa),
+            CumulativeGpa = AcademicResultViewModel.FormatGpa(result.CumulativeGpa),
+            Exception = result.CreditException,
+            ExceptionReason = result.CreditExceptionReason,
             RegisteredCredits = result.RegisteredCredits,
             FailedCredits = result.FailedCredits
         };
@@ -152,9 +155,19 @@ public sealed class AcademicResultsController(AppDbContext db, RiskAssessmentSer
     {
         var resultId = result?.Id;
         var viewName = result is null ? nameof(Create) : nameof(Edit);
+        var acknowledgedUnderload = false;
+        if (!User.TryGetAccountId(out var accountId)) return Forbid();
+        if (ModelState.IsValid) await ValidateAssociationAsync(input, resultId, cancellationToken);
         if (ModelState.IsValid)
         {
-            await ValidateAssociationAsync(input, resultId, cancellationToken);
+            var student = await db.StudentProfiles.AsNoTracking().SingleAsync(s => s.Id == input.StudentId, cancellationToken);
+            var policies = await db.CreditPolicies.AsNoTracking().ToListAsync(cancellationToken);
+            var policy = CreditValidation.SelectPolicy(policies, student.Program, student.AdmissionCohort);
+            var issue = CreditValidation.Check(policy, input.RegisteredCredits, input.Exception, input.Confirmed, input.ExceptionReason);
+            if (issue is not null)
+                ModelState.AddModelError($"{InputPrefix}.{nameof(input.RegisteredCredits)}", issue);
+            acknowledgedUnderload = policy is not null && input.RegisteredCredits < policy.Minimum
+                && input.Exception == CreditException.None;
         }
 
         if (!ModelState.IsValid)
@@ -175,6 +188,11 @@ public sealed class AcademicResultsController(AppDbContext db, RiskAssessmentSer
 
         result.StudentId = input.StudentId.GetValueOrDefault();
         result.Gpa = input.ParseGpa();
+        result.CumulativeGpa = input.ParseCumulativeGpa();
+        result.CreditException = input.Exception;
+        result.CreditExceptionReason = input.Exception == CreditException.None ? null : input.ExceptionReason?.Trim();
+        result.CreditConfirmedById = input.Exception == CreditException.None ? null : accountId;
+        result.CreditConfirmedAtUtc = input.Exception == CreditException.None ? null : DateTimeOffset.UtcNow;
         result.RegisteredCredits = input.RegisteredCredits;
         result.FailedCredits = input.FailedCredits;
 
@@ -198,6 +216,8 @@ public sealed class AcademicResultsController(AppDbContext db, RiskAssessmentSer
         }
 
         TempData["Success"] = "Đã lưu kết quả học tập.";
+        if (acknowledgedUnderload)
+            TempData["AcademicWarning"] = "Số tín chỉ đăng ký dưới mức tối thiểu của chương trình.";
         return RedirectToAction(nameof(Details), new { id = result.Id });
     }
 

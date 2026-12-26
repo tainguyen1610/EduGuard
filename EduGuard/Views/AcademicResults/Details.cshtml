@@ -5,6 +5,11 @@
     var result = Model.AssessedResult.Result;
 }
 
+@if (TempData["AcademicWarning"] is string warning)
+{
+    <p class="login-alert" role="status">@warning</p>
+}
+
 <header class="workspace-heading">
     <h1>Chi tiết kết quả học tập</h1>
     @if (User.IsInRole(nameof(AccountRole.Admin)))

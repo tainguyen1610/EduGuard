@@ -30,6 +30,23 @@ namespace EduGuard.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTimeOffset?>("CreditConfirmedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int?>("CreditConfirmedById")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CreditException")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CreditExceptionReason")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<decimal?>("CumulativeGpa")
+                        .HasPrecision(5, 4)
+                        .HasColumnType("decimal(5,4)");
+
                     b.Property<int?>("FailedCredits")
                         .HasColumnType("int");
 
@@ -50,12 +67,16 @@ namespace EduGuard.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreditConfirmedById");
+
                     b.HasIndex("StudentId", "Term")
                         .IsUnique();
 
                     b.ToTable("AcademicResults", null, t =>
                         {
                             t.HasCheckConstraint("CK_AcademicResults_CreditCounts", "[FailedCredits] IS NULL OR [RegisteredCredits] IS NULL OR [FailedCredits] <= [RegisteredCredits]");
+
+                            t.HasCheckConstraint("CK_AcademicResults_CumulativeGpa", "[CumulativeGpa] IS NULL OR [CumulativeGpa] BETWEEN 0 AND 4");
 
                             t.HasCheckConstraint("CK_AcademicResults_FailedCredits", "[FailedCredits] IS NULL OR [FailedCredits] >= 0");
 
@@ -144,6 +165,122 @@ namespace EduGuard.Migrations
                         });
                 });
 
+            modelBuilder.Entity("EduGuard.Models.CreditPolicy", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("AllowsUnderloadException")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("ApprovedOverloadLimit")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Cohort")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsVerified")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MainSemesters")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Program")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Source")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<int>("TotalCredits")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Program", "Cohort")
+                        .IsUnique();
+
+                    b.ToTable("CreditPolicies");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AllowsUnderloadException = false,
+                            Cohort = 0,
+                            IsVerified = false,
+                            MainSemesters = 8,
+                            Program = "Công nghệ thông tin",
+                            Source = "EduGuard · 126 tín chỉ do người dùng cung cấp",
+                            TotalCredits = 126
+                        },
+                        new
+                        {
+                            Id = 2,
+                            AllowsUnderloadException = false,
+                            Cohort = 0,
+                            IsVerified = false,
+                            MainSemesters = 8,
+                            Program = "Quản trị kinh doanh",
+                            TotalCredits = 123
+                        },
+                        new
+                        {
+                            Id = 3,
+                            AllowsUnderloadException = false,
+                            Cohort = 0,
+                            IsVerified = false,
+                            MainSemesters = 8,
+                            Program = "Công nghệ kỹ thuật ô tô",
+                            TotalCredits = 135
+                        },
+                        new
+                        {
+                            Id = 4,
+                            AllowsUnderloadException = false,
+                            Cohort = 0,
+                            IsVerified = false,
+                            MainSemesters = 8,
+                            Program = "Logistics và Quản lý chuỗi cung ứng",
+                            TotalCredits = 125
+                        },
+                        new
+                        {
+                            Id = 5,
+                            AllowsUnderloadException = false,
+                            Cohort = 0,
+                            IsVerified = false,
+                            MainSemesters = 8,
+                            Program = "Kế Toán",
+                            TotalCredits = 122
+                        },
+                        new
+                        {
+                            Id = 6,
+                            AllowsUnderloadException = false,
+                            Cohort = 0,
+                            IsVerified = false,
+                            MainSemesters = 8,
+                            Program = "Quản trị khách sạn",
+                            TotalCredits = 124
+                        },
+                        new
+                        {
+                            Id = 7,
+                            AllowsUnderloadException = false,
+                            Cohort = 0,
+                            IsVerified = false,
+                            MainSemesters = 8,
+                            Program = "Luật kinh tế",
+                            TotalCredits = 121
+                        });
+                });
+
             modelBuilder.Entity("EduGuard.Models.StudentProfile", b =>
                 {
                     b.Property<int>("Id")
@@ -153,6 +290,9 @@ namespace EduGuard.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int?>("AccountId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AdmissionCohort")
                         .HasColumnType("int");
 
                     b.Property<int>("AdvisorId")
@@ -189,6 +329,11 @@ namespace EduGuard.Migrations
 
             modelBuilder.Entity("EduGuard.Models.AcademicResult", b =>
                 {
+                    b.HasOne("EduGuard.Models.Account", null)
+                        .WithMany()
+                        .HasForeignKey("CreditConfirmedById")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("EduGuard.Models.StudentProfile", "Student")
                         .WithMany()
                         .HasForeignKey("StudentId")

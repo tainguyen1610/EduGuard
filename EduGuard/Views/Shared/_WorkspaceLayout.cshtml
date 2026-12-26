@@ -33,6 +33,11 @@
                    aria-current="@(controller == "Students" ? "location" : null)"><i aria-hidden="true" class="ui-icon i-people"></i>@studentsLabel</a>
                 <a asp-controller="AcademicResults" asp-action="Index"
                    aria-current="@(controller == "AcademicResults" ? "location" : null)"><i aria-hidden="true" class="ui-icon i-book"></i>Kết quả học tập</a>
+                @if (User.IsInRole(nameof(AccountRole.Admin)))
+                {
+                    <a asp-controller="CreditPolicies" asp-action="Index"
+                       aria-current="@(controller == "CreditPolicies" ? "location" : null)"><i class="ui-icon i-check" aria-hidden="true"></i>Cấu hình tín chỉ</a>
+                }
                 @if (isStudent || User.IsInRole(nameof(AccountRole.Advisor)))
                 {
                     <a asp-controller="Consultations" asp-action="Index"

@@ -110,6 +110,7 @@ public sealed class StudentsController(AppDbContext db) : Controller
                 Code = student.Code,
                 FullName = student.FullName,
                 Program = student.Program,
+                AdmissionCohort = student.AdmissionCohort,
                 AdvisorId = student.AdvisorId,
                 AccountId = student.AccountId
             })
@@ -153,6 +154,7 @@ public sealed class StudentsController(AppDbContext db) : Controller
                 Code = input.Code.Trim(),
                 FullName = input.FullName.Trim(),
                 Program = input.Program.Trim(),
+                AdmissionCohort = input.AdmissionCohort,
                 AdvisorId = advisorId,
                 AccountId = input.AccountId
             };
@@ -163,6 +165,7 @@ public sealed class StudentsController(AppDbContext db) : Controller
             student.Code = input.Code.Trim();
             student.FullName = input.FullName.Trim();
             student.Program = input.Program.Trim();
+            student.AdmissionCohort = input.AdmissionCohort;
             student.AdvisorId = advisorId;
             student.AccountId = input.AccountId;
         }

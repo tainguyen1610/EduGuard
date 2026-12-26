@@ -20,6 +20,10 @@ public sealed class StudentInputViewModel
     [StringLength(200, ErrorMessage = "Chương trình tối đa 200 ký tự.")]
     public string Program { get; set; } = string.Empty;
 
+    [Display(Name = "Khóa tuyển sinh")]
+    [Range(1900, 2200, ErrorMessage = "Khóa tuyển sinh không hợp lệ.")]
+    public int? AdmissionCohort { get; set; }
+
     [Display(Name = "Cố vấn học tập")]
     [Required(ErrorMessage = "Chọn cố vấn học tập.")]
     [Range(1, int.MaxValue, ErrorMessage = "Cố vấn học tập không hợp lệ.")]

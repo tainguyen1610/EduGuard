@@ -20,6 +20,16 @@ public sealed class AcademicResultInputViewModel : IValidatableObject
     [StringLength(16, ErrorMessage = "GPA tối đa 16 ký tự.")]
     public string? Gpa { get; set; }
 
+    [Display(Name = "GPA tích lũy")]
+    [StringLength(16)]
+    public string? CumulativeGpa { get; set; }
+
+    [EnumDataType(typeof(CreditException))]
+    public CreditException Exception { get; set; }
+    [StringLength(400)]
+    public string? ExceptionReason { get; set; }
+    public bool Confirmed { get; set; }
+
     [Display(Name = "Tín chỉ đăng ký")]
     [Range(0, int.MaxValue, ErrorMessage = "Tín chỉ đăng ký phải là số nguyên không âm.")]
     public int? RegisteredCredits { get; set; }
@@ -35,20 +45,26 @@ public sealed class AcademicResultInputViewModel : IValidatableObject
             yield return new ValidationResult("GPA phải từ 0 đến 4 và có tối đa 4 chữ số thập phân.", [nameof(Gpa)]);
         }
 
+        if (!string.IsNullOrWhiteSpace(CumulativeGpa) && ParseScore(CumulativeGpa) is null)
+            yield return new ValidationResult("GPA tích lũy phải từ 0 đến 4, tối đa 4 chữ số thập phân.", [nameof(CumulativeGpa)]);
+
         if (FailedCredits > RegisteredCredits)
         {
             yield return new ValidationResult("Tín chỉ trượt không được vượt quá tín chỉ đăng ký.", [nameof(FailedCredits)]);
         }
     }
 
-    internal decimal? ParseGpa()
+    internal decimal? ParseGpa() => ParseScore(Gpa);
+    internal decimal? ParseCumulativeGpa() => ParseScore(CumulativeGpa);
+
+    private static decimal? ParseScore(string? input)
     {
-        if (string.IsNullOrWhiteSpace(Gpa))
+        if (string.IsNullOrWhiteSpace(input))
         {
             return null;
         }
 
-        var normalized = Gpa.Trim().Replace(',', '.');
+        var normalized = input.Trim().Replace(',', '.');
         var separator = normalized.IndexOf('.');
         if (separator >= 0 && normalized.Length - separator - 1 > 4)
         {

@@ -29,5 +29,26 @@
         <input asp-for="Input.FailedCredits" type="number" min="0" step="1" aria-describedby="failed-error result-help" />
         <span asp-validation-for="Input.FailedCredits" id="failed-error" class="field-error"></span>
     </div>
+    <div class="workspace-field">
+        <label asp-for="Input.CumulativeGpa"></label>
+        <input asp-for="Input.CumulativeGpa" inputmode="decimal" maxlength="16" />
+        <span asp-validation-for="Input.CumulativeGpa" class="field-error"></span>
+    </div>
+    <div class="workspace-field">
+        <label asp-for="Input.Exception">Xác nhận kỳ cuối hoặc ngoại lệ</label>
+        <select asp-for="Input.Exception">
+            <option value="None">Không áp dụng</option>
+            <option value="FinalTerm">Kỳ cuối khóa đã xác nhận</option>
+            <option value="Underload">Ngoại lệ dưới mức tối thiểu đã duyệt</option>
+            <option value="Overload">Ngoại lệ vượt trần đã duyệt</option>
+        </select>
+        <span asp-validation-for="Input.Exception" class="field-error"></span>
+    </div>
+    <div class="workspace-field workspace-field-wide">
+        <label asp-for="Input.ExceptionReason">Lý do hoặc căn cứ xác nhận</label>
+        <textarea asp-for="Input.ExceptionReason" maxlength="400"></textarea>
+        <span asp-validation-for="Input.ExceptionReason" class="field-error"></span>
+    </div>
+    <label class="workspace-field-wide"><input asp-for="Input.Confirmed" /> Tôi đã đọc cảnh báo và xác nhận thông tin nhập.</label>
     <p id="result-help" class="workspace-context workspace-field-wide">Để trống GPA hoặc tín chỉ nếu chưa có dữ liệu. Nhập 0 nếu kết quả bằng 0.</p>
 </div>

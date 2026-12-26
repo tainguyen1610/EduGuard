@@ -1,0 +1,18 @@
+@model IReadOnlyList<CreditPolicy>
+@{ Layout = "_WorkspaceLayout"; ViewData["Title"] = "Cấu hình tín chỉ"; }
+<header class="workspace-heading"><h1>Cấu hình tín chỉ</h1><div class="workspace-actions">
+    <a asp-action="Edit" class="portal-button">Thêm cấu hình</a>
+    <a asp-action="Anomalies" class="portal-button portal-button-outline">Dữ liệu bất thường</a>
+</div></header>
+<p class="workspace-context">Cấu hình riêng theo khóa được ưu tiên. Nếu chưa có, hệ thống dùng mặc định của ngành. Chỉ cấu hình đã xác minh mới cho phép dùng ngoại lệ vượt trần.</p>
+<div class="workspace-table-scroll" tabindex="0"><table class="workspace-table">
+<thead><tr><th>Chương trình</th><th>Khóa</th><th>Tổng tín chỉ</th><th>Số kỳ chính</th><th>Tối thiểu</th><th>Tối đa</th><th>Nguồn</th><th></th></tr></thead>
+<tbody>
+@foreach (var row in Model)
+{
+    <tr><td>@row.Program</td><td>@(row.Cohort == 0 ? "Mặc định" : row.Cohort.ToString())</td>
+    <td>@row.TotalCredits</td><td>@row.MainSemesters</td><td>@row.Minimum</td><td>@row.Maximum</td>
+    <td>@(row.IsVerified ? "Đã xác minh" : "Mô phỏng / tham khảo") @row.Source</td>
+    <td><a asp-action="Edit" asp-route-id="@row.Id">Sửa</a></td></tr>
+}
+</tbody></table></div>
