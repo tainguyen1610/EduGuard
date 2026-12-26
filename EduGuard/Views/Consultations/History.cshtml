@@ -18,12 +18,12 @@
 }
 @foreach (var entry in Model.Entries)
 {
-    <article data-list-item data-status="@entry.Status" class="workspace-card student-details consultation-entry">
-        <h2>@entry.Status</h2>
-        <p class="workspace-context">@entry.AdvisorName · <time datetime="@entry.CreatedAtUtc.ToString("O")">@entry.CreatedAtUtc.UtcDateTime.ToString("dd/MM/yyyy HH:mm") UTC</time></p>
+    <article data-list-item data-status="@entry.Shared.Status" class="workspace-card student-details consultation-entry">
+        <h2>@entry.Shared.Status</h2>
+        <p class="workspace-context">@entry.Shared.AdvisorName · <time datetime="@entry.CreatedAtUtc.ToString("O")">@entry.CreatedAtUtc.UtcDateTime.ToString("dd/MM/yyyy HH:mm") UTC</time></p>
+        <partial name="_SharedConsultation" model="entry.Shared" />
         <h3>Ghi chú nội bộ</h3>
         <p class="consultation-note">@entry.Note</p>
         <a class="workspace-back" asp-action="EditStatus" asp-route-id="@entry.Id">Cập nhật trạng thái</a>
     </article>
 }
-

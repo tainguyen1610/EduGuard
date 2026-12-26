@@ -1,4 +1,4 @@
-@model IReadOnlyList<string>
+@model IReadOnlyList<SharedConsultation>
 @{
     Layout = "_WorkspaceLayout";
     ViewData["Title"] = "Trạng thái tư vấn";
@@ -15,11 +15,13 @@
     else
     {
         <ol>
-            @foreach (var status in Model)
+            @foreach (var entry in Model)
             {
-                <li data-list-item data-status="@status">@status</li>
+                <li data-list-item data-status="@entry.Status">
+                    <p><strong>@entry.Status</strong></p>
+                    <partial name="_SharedConsultation" model="entry" />
+                </li>
             }
         </ol>
     }
 </section>
-

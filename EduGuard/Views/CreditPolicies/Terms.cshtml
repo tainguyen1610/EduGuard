@@ -1,0 +1,14 @@
+@model IReadOnlyList<ConfirmedAcademicTerm>
+@{ Layout = "_WorkspaceLayout"; ViewData["Title"] = "Học kỳ đã xác nhận"; }
+<header class="workspace-heading"><h1>Học kỳ đã xác nhận</h1><a asp-action="Index">Về cấu hình tín chỉ</a></header>
+<section class="workspace-card student-details">
+    <p>Dashboard mặc định dùng kỳ mới nhất đã được xác nhận và vẫn có kết quả hợp lệ trong phạm vi đang xem.</p>
+    @if (TempData["TermError"] is string error) { <p class="login-alert" role="alert">@error</p> }
+    <form asp-action="ConfirmTerm" method="post" asp-antiforgery="true" class="workspace-actions">
+        <div class="workspace-field"><label for="confirmed-term">Học kỳ</label>
+        <input name="term" id="confirmed-term" required maxlength="13" placeholder="2025-2026-HK2" /></div>
+        <button type="submit" class="portal-button">Xác nhận đủ dữ liệu</button>
+    </form>
+    @if (Model.Count == 0) { <p>Chưa có học kỳ được xác nhận.</p> }
+    else { <ul>@foreach (var term in Model) { <li>@term.Term</li> }</ul> }
+</section>

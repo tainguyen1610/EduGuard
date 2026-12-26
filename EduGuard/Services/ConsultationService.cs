@@ -28,18 +28,20 @@ public sealed class ConsultationService(AppDbContext db)
         if (student is null) return null;
 
         var entries = await AssignedConsultations(advisorId).AsNoTracking().Where(c => c.StudentId == studentId)
-            .OrderByDescending(c => c.CreatedAtUtc).ThenByDescending(c => c.Id)
-            .Select(c => new ConsultationHistoryEntry(c.Id, c.CreatedAtUtc, c.Advisor.DisplayName, c.Note,
-                ConsultationStatuses.Display(c.Status))).ToListAsync(ct);
+            .OrderByDescending(c => c.ConsultedAtUtc ?? c.CreatedAtUtc).ThenByDescending(c => c.Id)
+            .Select(c => new ConsultationHistoryEntry(c.Id, c.CreatedAtUtc, c.Note,
+                new SharedConsultation(c.ConsultedAtUtc, c.Advisor.DisplayName, ConsultationStatuses.Display(c.Status),
+                    c.Title, c.StudentQuestion, c.SharedResponse, c.NextAction, c.FollowUpDate, c.IsSimulation))).ToListAsync(ct);
         return new(student, entries);
     }
 
-    public async Task<IReadOnlyList<string>> GetStudentStatusesAsync(int accountId, CancellationToken ct)
+    public async Task<IReadOnlyList<SharedConsultation>> GetStudentConsultationsAsync(int accountId, CancellationToken ct)
     {
-        var statuses = await db.Consultations.AsNoTracking().Where(c => c.Student.AccountId == accountId)
+        return await db.Consultations.AsNoTracking().Where(c => c.Student.AccountId == accountId)
             .OrderByDescending(c => c.CreatedAtUtc).ThenByDescending(c => c.Id)
-            .Select(c => c.Status).ToListAsync(ct);
-        return statuses.Select(ConsultationStatuses.Display).ToArray();
+            .Select(c => new SharedConsultation(c.ConsultedAtUtc, c.IsSimulation ? c.Advisor.DisplayName : "",
+                ConsultationStatuses.Display(c.Status), c.Title, c.StudentQuestion, c.SharedResponse, c.NextAction,
+                c.FollowUpDate, c.IsSimulation)).ToListAsync(ct);
     }
 
     public async Task<bool> CreateAsync(int advisorId, int studentId, ConsultationCreateInput input, CancellationToken ct)

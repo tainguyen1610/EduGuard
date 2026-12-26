@@ -1,0 +1,30 @@
+@model SharedConsultation
+
+@if (Model.IsSimulation)
+{
+    <p><strong>Dữ liệu tư vấn mô phỏng</strong></p>
+}
+@if (Model.Title is { } title)
+{
+    <h3>@title</h3>
+}
+@if (Model.ConsultedAtUtc is { } date)
+{
+    <p>Ngày tư vấn @date.ToOffset(TimeSpan.FromHours(7)).ToString("dd/MM/yyyy") · @Model.AdvisorName</p>
+}
+@if (Model.StudentQuestion is { } question)
+{
+    <p><strong>Thắc mắc</strong> @question</p>
+}
+@if (Model.SharedResponse is { } response)
+{
+    <p><strong>Phản hồi chia sẻ</strong> @response</p>
+}
+@if (Model.NextAction is { } next)
+{
+    <p><strong>Việc cần làm tiếp</strong> @next</p>
+}
+@if (Model.FollowUpDate is { } nextDate)
+{
+    <p><strong>Hẹn lại</strong> @nextDate.ToString("dd/MM/yyyy")</p>
+}

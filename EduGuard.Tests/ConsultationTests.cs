@@ -50,8 +50,8 @@ public sealed class ConsultationTests
         Assert.Null(await service.GetHistoryAsync(2, 11, ct));
         Assert.False(await service.UpdateStatusAsync(2, created.Id, ConsultationStatuses.Completed, ct));
         Assert.True(await service.UpdateStatusAsync(1, created.Id, ConsultationStatuses.InProgress, ct));
-        Assert.Equal([ConsultationStatuses.InProgress], await service.GetStudentStatusesAsync(3, ct));
-        Assert.Empty(await service.GetStudentStatusesAsync(4, ct));
+        Assert.Equal([ConsultationStatuses.InProgress], (await service.GetStudentConsultationsAsync(3, ct)).Select(row => row.Status));
+        Assert.Empty(await service.GetStudentConsultationsAsync(4, ct));
 
         await db.StudentProfiles.Where(s => s.Id == 11).ExecuteUpdateAsync(u => u.SetProperty(s => s.AdvisorId, 2));
         Assert.Null(await service.GetEditAsync(1, created.Id, ct));
@@ -59,10 +59,10 @@ public sealed class ConsultationTests
         Assert.False(await service.UpdateStatusAsync(1, created.Id, ConsultationStatuses.Completed, ct));
         Assert.True(await service.UpdateStatusAsync(2, created.Id, ConsultationStatuses.Completed, ct));
         var entry = Assert.Single((await service.GetHistoryAsync(2, 11, ct))!.Entries);
-        Assert.Equal("Cố vấn A", entry.AdvisorName);
+        Assert.Equal("Cố vấn A", entry.Shared.AdvisorName);
         Assert.Equal(created.CreatedAtUtc, entry.CreatedAtUtc);
         Assert.Equal(created.Note, entry.Note);
-        Assert.Equal(ConsultationStatuses.Completed, entry.Status);
+        Assert.Equal(ConsultationStatuses.Completed, entry.Shared.Status);
     }
 
     [Fact]
@@ -77,10 +77,24 @@ public sealed class ConsultationTests
             new Consultation { StudentId = 11, AdvisorId = 1, CreatedAtUtc = time.AddHours(-1), Note = "Nội bộ C", Status = ConsultationStatuses.Pending });
         await db.SaveChangesAsync();
         var service = new ConsultationService(db);
-        Assert.Equal(["Chưa xác định", ConsultationStatuses.Pending], await service.GetStudentStatusesAsync(3, default));
-        Assert.Equal([ConsultationStatuses.InProgress], await service.GetStudentStatusesAsync(4, default));
-        Assert.Empty(await service.GetStudentStatusesAsync(99, default));
+        Assert.Equal(["Chưa xác định", ConsultationStatuses.Pending], (await service.GetStudentConsultationsAsync(3, default)).Select(row => row.Status));
+        Assert.Equal([ConsultationStatuses.InProgress], (await service.GetStudentConsultationsAsync(4, default)).Select(row => row.Status));
+        Assert.Empty(await service.GetStudentConsultationsAsync(99, default));
         Assert.Equal(11, Assert.Single(await service.GetRosterAsync(1, default)).Id);
+    }
+
+    [Fact]
+    public async Task StudentProjectionHasSharedFieldsButNoInternalNote()
+    {
+        await using var db = await OpenAsync();
+        db.Consultations.Add(new Consultation { StudentId = 11, AdvisorId = 1, CreatedAtUtc = DateTimeOffset.UtcNow,
+            Note = "INTERNAL_MARKER", Status = ConsultationStatuses.Completed, IsSimulation = true, SharedResponse = "SHARED_MARKER" });
+        await db.SaveChangesAsync();
+
+        var item = Assert.Single(await new ConsultationService(db).GetStudentConsultationsAsync(3, default));
+        Assert.Equal("SHARED_MARKER", item.SharedResponse);
+        Assert.True(item.IsSimulation);
+        Assert.DoesNotContain("INTERNAL_MARKER", System.Text.Json.JsonSerializer.Serialize(item));
     }
 
     // SQLite stores UTC timestamps as text. The application uses SQL Server datetimeoffset.
@@ -90,6 +104,7 @@ public sealed class ConsultationTests
         {
             base.OnModelCreating(builder);
             builder.Entity<Consultation>().Property(c => c.CreatedAtUtc).HasConversion<string>();
+            builder.Entity<Consultation>().Property(c => c.ConsultedAtUtc).HasConversion<string>();
         }
     }
 
@@ -101,7 +116,9 @@ public sealed class ConsultationTests
             CREATE TABLE Accounts (Id INTEGER PRIMARY KEY, DisplayName TEXT NOT NULL);
             CREATE TABLE StudentProfiles (Id INTEGER PRIMARY KEY, Code TEXT, FullName TEXT, AdvisorId INTEGER, AccountId INTEGER);
             CREATE TABLE Consultations (Id INTEGER PRIMARY KEY, StudentId INTEGER NOT NULL REFERENCES StudentProfiles(Id),
-                AdvisorId INTEGER NOT NULL REFERENCES Accounts(Id), CreatedAtUtc TEXT NOT NULL, Note TEXT NOT NULL, Status TEXT NOT NULL);
+                AdvisorId INTEGER NOT NULL REFERENCES Accounts(Id), CreatedAtUtc TEXT NOT NULL, Note TEXT NOT NULL, Status TEXT NOT NULL,
+                IsSimulation INTEGER NOT NULL DEFAULT 0, SimulationKey TEXT, Title TEXT, ConsultedAtUtc TEXT, StudentQuestion TEXT,
+                SharedResponse TEXT, NextAction TEXT, FollowUpDate TEXT);
             INSERT INTO Accounts VALUES (1,'Cố vấn A'), (2,'Cố vấn B'), (3,'Sinh viên A'), (4,'Sinh viên B');
             INSERT INTO StudentProfiles VALUES (11,'TEST11','Sinh viên A',1,3), (12,'TEST12','Sinh viên B',2,4);
             """);

@@ -18,7 +18,7 @@ public sealed class DashboardService(AppDbContext db, RiskAssessmentService risk
         var terms = await results.Where(result => profiles.Any(student => student.Id == result.StudentId))
             .Select(result => result.Term).Distinct().OrderByDescending(value => value)
             .ToListAsync(cancellationToken);
-        var selectedTerm = term ?? terms.FirstOrDefault();
+        var selectedTerm = term ?? await DefaultTermAsync(db, profiles, cancellationToken);
 
         // The existing unique (StudentId, Term) index limits the join to one row per profile.
         var rows = await profiles.LeftJoin(results.Where(result => result.Term == selectedTerm),
@@ -68,6 +68,7 @@ public sealed class DashboardService(AppDbContext db, RiskAssessmentService risk
             return new StudentDashboardViewModel(null, null, [], null, [], Assess(null, null, null), null);
         }
 
+        term ??= await DefaultTermAsync(db, db.StudentProfiles.AsNoTracking().Where(p => p.Id == student.Id), cancellationToken);
         var rows = await db.AcademicResults.AsNoTracking().Where(result => result.StudentId == student.Id)
             .OrderBy(result => result.Term).ThenBy(result => result.Id)
             .Select(result => new
@@ -77,13 +78,23 @@ public sealed class DashboardService(AppDbContext db, RiskAssessmentService risk
                 Selected = result.Term == term
             })
             .ToListAsync(cancellationToken);
-        var current = (term is null ? rows.LastOrDefault() : rows.SingleOrDefault(row => row.Selected))?.Result;
+        var current = rows.SingleOrDefault(row => row.Selected)?.Result;
         var selectedTerm = current?.Term ?? term;
         var terms = rows.AsEnumerable().Reverse().Select(row => row.Result.Term);
         var risk = Assess(current?.Gpa, current?.RegisteredCredits, current?.FailedCredits);
 
         return new StudentDashboardViewModel(student, selectedTerm, TermOptions(terms, selectedTerm), current,
             rows.Select(row => row.Result).ToList(), risk, recommendations.Recommend(risk.Assessment));
+    }
+
+    public static async Task<string?> DefaultTermAsync(AppDbContext context, IQueryable<StudentProfile> scope, CancellationToken ct)
+    {
+        if (!await scope.AnyAsync(ct)) return null;
+        var valid = context.AcademicResults.AsNoTracking().Where(r => r.Gpa >= 0m && r.Gpa <= 4m
+            && r.RegisteredCredits > 0 && r.FailedCredits >= 0 && r.FailedCredits <= r.RegisteredCredits);
+        return await context.ConfirmedAcademicTerms.AsNoTracking()
+            .Where(t => !scope.Any(s => !valid.Any(r => r.StudentId == s.Id && r.Term == t.Term)))
+            .OrderByDescending(t => t.Term).Select(t => t.Term).FirstOrDefaultAsync(ct);
     }
 
     private RiskAssessmentViewModel Assess(decimal? gpa, int? registered, int? failed) =>

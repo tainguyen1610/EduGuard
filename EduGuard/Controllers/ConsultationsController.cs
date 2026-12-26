@@ -15,7 +15,7 @@ public sealed class ConsultationsController(ConsultationService consultations) :
     {
         if (!User.TryGetAccountId(out var accountId)) return Forbid();
         if (User.IsInRole(nameof(AccountRole.Student)))
-            return View("Student", await consultations.GetStudentStatusesAsync(accountId, ct));
+            return View("Student", await consultations.GetStudentConsultationsAsync(accountId, ct));
 
         return View(await consultations.GetRosterAsync(accountId, ct));
     }

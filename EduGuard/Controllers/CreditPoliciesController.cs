@@ -13,6 +13,38 @@ namespace EduGuard.Controllers;
 public sealed class CreditPoliciesController(AppDbContext db) : Controller
 {
     [HttpGet]
+    public async Task<IActionResult> Terms(CancellationToken ct) =>
+        View(await db.ConfirmedAcademicTerms.AsNoTracking().OrderByDescending(t => t.Term).ToListAsync(ct));
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ConfirmTerm([FromForm] string? term, CancellationToken ct)
+    {
+        term = term?.Trim();
+        if (term is null || term.Length != 13 ||
+            !System.Text.RegularExpressions.Regex.IsMatch(term, @"\A[0-9]{4}-[0-9]{4}-HK[12]\z") ||
+            int.Parse(term.AsSpan(0, 4), System.Globalization.CultureInfo.InvariantCulture) + 1 !=
+            int.Parse(term.AsSpan(5, 4), System.Globalization.CultureInfo.InvariantCulture))
+            return BadRequest("Học kỳ phải có dạng 2025-2026-HK2.");
+        await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, ct);
+        var ready = await db.StudentProfiles.AnyAsync(ct) && !await db.StudentProfiles.AnyAsync(s =>
+            !db.AcademicResults.Any(r => r.StudentId == s.Id && r.Term == term && r.Gpa >= 0 && r.Gpa <= 4
+                && r.RegisteredCredits > 0 && r.FailedCredits >= 0 && r.FailedCredits <= r.RegisteredCredits), ct);
+        if (!ready)
+        {
+            TempData["TermError"] = "Học kỳ chưa có kết quả hợp lệ cho toàn bộ sinh viên.";
+            return RedirectToAction(nameof(Terms));
+        }
+        if (!await db.ConfirmedAcademicTerms.AnyAsync(t => t.Term == term, ct))
+        {
+            db.ConfirmedAcademicTerms.Add(new ConfirmedAcademicTerm { Term = term, ConfirmedAtUtc = DateTimeOffset.UtcNow });
+            await db.SaveChangesAsync(ct);
+        }
+        await transaction.CommitAsync(ct);
+        TempData["Success"] = "Đã xác nhận học kỳ đủ dữ liệu.";
+        return RedirectToAction(nameof(Terms));
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct) =>
         View(await db.CreditPolicies.AsNoTracking().OrderBy(p => p.Program).ThenBy(p => p.Cohort).ToListAsync(ct));
 

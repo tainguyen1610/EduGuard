@@ -9,6 +9,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Account> Accounts => Set<Account>();
     public DbSet<StudentProfile> StudentProfiles => Set<StudentProfile>();
     public DbSet<AcademicResult> AcademicResults => Set<AcademicResult>();
+    public DbSet<ConfirmedAcademicTerm> ConfirmedAcademicTerms => Set<ConfirmedAcademicTerm>();
     public DbSet<Consultation> Consultations => Set<Consultation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -84,6 +85,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .OnDelete(DeleteBehavior.NoAction);
         });
 
+        modelBuilder.Entity<ConfirmedAcademicTerm>(entity =>
+        {
+            entity.HasKey(term => term.Term);
+            entity.Property(term => term.Term).HasMaxLength(32);
+        });
+
         modelBuilder.Entity<Consultation>(entity =>
         {
             entity.ToTable("Consultations", table =>
@@ -92,6 +99,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.Property(consultation => consultation.CreatedAtUtc)
                 .HasDefaultValueSql("TODATETIMEOFFSET(SYSUTCDATETIME(), '+00:00')");
             entity.Property(consultation => consultation.Status).HasMaxLength(32);
+            entity.Property(c => c.SimulationKey).HasMaxLength(100);
+            entity.Property(c => c.Title).HasMaxLength(200);
+            entity.Property(c => c.StudentQuestion).HasMaxLength(2000);
+            entity.Property(c => c.SharedResponse).HasMaxLength(2000);
+            entity.Property(c => c.NextAction).HasMaxLength(2000);
+            entity.HasIndex(c => c.SimulationKey).IsUnique().HasFilter("[SimulationKey] IS NOT NULL")
+                .HasDatabaseName("UX_Consultations_SimulationKey");
             entity.HasOne(consultation => consultation.Student)
                 .WithMany()
                 .HasForeignKey(consultation => consultation.StudentId)

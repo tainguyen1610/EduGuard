@@ -31,7 +31,10 @@ public sealed class ConsultationCreateInput : ConsultationStatusInput
 }
 
 public sealed record ConsultationStudent(int Id, string Code, string FullName);
-public sealed record ConsultationHistoryEntry(int Id, DateTimeOffset CreatedAtUtc, string AdvisorName, string Note, string Status);
+public sealed record SharedConsultation(DateTimeOffset? ConsultedAtUtc, string AdvisorName, string Status,
+    string? Title, string? StudentQuestion, string? SharedResponse, string? NextAction, DateOnly? FollowUpDate, bool IsSimulation);
+
+public sealed record ConsultationHistoryEntry(int Id, DateTimeOffset CreatedAtUtc, string Note, SharedConsultation Shared);
 public sealed record ConsultationHistoryViewModel(ConsultationStudent Student, IReadOnlyList<ConsultationHistoryEntry> Entries);
 public sealed record ConsultationCreateViewModel(ConsultationStudent Student, ConsultationCreateInput Input);
 public sealed record ConsultationEditViewModel(int Id, int StudentId, string StudentName, ConsultationStatusInput Input);

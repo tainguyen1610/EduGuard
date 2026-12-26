@@ -125,6 +125,20 @@ namespace EduGuard.Migrations
                         });
                 });
 
+            modelBuilder.Entity("EduGuard.Models.ConfirmedAcademicTerm", b =>
+                {
+                    b.Property<string>("Term")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTimeOffset>("ConfirmedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Term");
+
+                    b.ToTable("ConfirmedAcademicTerms");
+                });
+
             modelBuilder.Entity("EduGuard.Models.Consultation", b =>
                 {
                     b.Property<int>("Id")
@@ -136,14 +150,35 @@ namespace EduGuard.Migrations
                     b.Property<int>("AdvisorId")
                         .HasColumnType("int");
 
+                    b.Property<DateTimeOffset?>("ConsultedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<DateTimeOffset>("CreatedAtUtc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetimeoffset")
                         .HasDefaultValueSql("TODATETIMEOFFSET(SYSUTCDATETIME(), '+00:00')");
 
+                    b.Property<DateOnly?>("FollowUpDate")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsSimulation")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("NextAction")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
                     b.Property<string>("Note")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SharedResponse")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("SimulationKey")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -153,9 +188,22 @@ namespace EduGuard.Migrations
                     b.Property<int>("StudentId")
                         .HasColumnType("int");
 
+                    b.Property<string>("StudentQuestion")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AdvisorId");
+
+                    b.HasIndex("SimulationKey")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Consultations_SimulationKey")
+                        .HasFilter("[SimulationKey] IS NOT NULL");
 
                     b.HasIndex("StudentId");
 
